@@ -151,11 +151,8 @@ class BluetoothLyricsRelayTest {
         @Implementation protected fun getAddress() = "A0:B1:C2:D3:E4:F5"
     }
 
-    @Test
-    @Config(shadows = [PlayingDevice::class, CarOutput::class])
     @Suppress("UsePropertyAccessSyntax")
-    fun followsTimestampsAndFiltersWithoutAnOverlayAndStopsOnOutputOrPermissionLoss() {
-        val main = shadowOf(Looper.getMainLooper())
+    private fun connectCar(): Triple<BluetoothAdapter, BluetoothA2dp, AudioDeviceInfo> {
         shadowOf(app).grantPermissions(Manifest.permission.BLUETOOTH_CONNECT)
         val adapter = requireNotNull(app.getSystemService(BluetoothManager::class.java).adapter)
         shadowOf(adapter).setState(BluetoothAdapter.STATE_ON)
@@ -165,6 +162,81 @@ class BluetoothLyricsRelayTest {
         shadowOf(adapter).setProfileProxy(BluetoothProfile.A2DP, profile)
         val route = AudioDeviceInfoBuilder.newBuilder().setType(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP).build()
         ShadowAudioTrack.setRoutedDevice(route)
+        return Triple(adapter, profile, route)
+    }
+
+    private fun callbackOf(relay: BluetoothLyricsRelay): MediaSession.Callback {
+        val session = ReflectionHelpers.getField<BluetoothLyricsSession>(relay, "session")
+        val proxy = ReflectionHelpers.getField<MediaSession>(session, "proxy")
+        val handler = ReflectionHelpers.getField<Any>(proxy, "mCallback")
+        return ReflectionHelpers.getField(handler, "mCallback")
+    }
+
+    @Test
+    @Config(shadows = [PlayingDevice::class, CarOutput::class])
+    fun controlsFollowTheDisplayedTokenAndStopWhenOnlyAnIdenticalAppleSessionRemains() {
+        connectCar()
+        MediaSourceStore.saveSelectedPackage(app, apple)
+        val manager = shadowOf(app.getSystemService(Context.MEDIA_SESSION_SERVICE) as MediaSessionManager)
+        val relay = BluetoothLyricsRelay(app, Handler(Looper.getMainLooper()))
+        val displayed = MediaSession(app, "displayed")
+        val other = MediaSession(app, "otherApple")
+        fun controllerFor(session: MediaSession) = MediaController(app, session.sessionToken).also {
+            val input = shadowOf(it)
+            input.setPackageName(apple)
+            input.setMetadata(MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE, "Song")
+                .putString(MediaMetadata.METADATA_KEY_ARTIST, "Artist").build())
+            input.setPlaybackInfo(PlaybackInfoBuilder.newBuilder()
+                .setVolumeType(MediaController.PlaybackInfo.PLAYBACK_TYPE_LOCAL)
+                .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).build()).build())
+            input.setPlaybackState(PlaybackState.Builder().setState(PlaybackState.STATE_PLAYING, 100L, 1f).build())
+        }
+        try {
+            val source = controllerFor(displayed)
+            val sibling = controllerFor(other)
+            manager.addController(sibling)
+            manager.addController(source)
+            val media = requireNotNull(CurrentMediaReader.currentMediaFromController(source))
+            val siblingControls = shadowOf(sibling.transportControls)
+            val untouched = siblingControls.lastPerformedAction
+            relay.update(media, null, source.sessionToken)
+            shadowOf(Looper.getMainLooper()).idle()
+            assertTrue(relay.isPublishing)
+            val callback = callbackOf(relay)
+            callback.onPause()
+            assertEquals(PlaybackState.ACTION_PAUSE, shadowOf(source.transportControls).lastPerformedAction)
+            assertEquals(untouched, siblingControls.lastPerformedAction)
+
+            manager.clearControllers()
+            manager.addController(sibling)
+            relay.refresh()
+            assertFalse(relay.isPublishing)
+            callback.onSkipToNext()
+            assertEquals(PlaybackState.ACTION_PAUSE, shadowOf(source.transportControls).lastPerformedAction)
+            assertEquals(untouched, siblingControls.lastPerformedAction)
+
+            // A new display snapshot explicitly selecting the sibling may start a new relay.
+            relay.update(media, null, sibling.sessionToken)
+            shadowOf(Looper.getMainLooper()).idle()
+            assertTrue(relay.isPublishing)
+            callbackOf(relay).onSkipToNext()
+            assertEquals(PlaybackState.ACTION_SKIP_TO_NEXT, siblingControls.lastPerformedAction)
+        } finally {
+            relay.close()
+            manager.clearControllers()
+            displayed.release()
+            other.release()
+            ShadowAudioTrack.setRoutedDevice(null)
+            MediaSourceStore.saveSelectedPackage(app, null)
+        }
+    }
+
+    @Test
+    @Config(shadows = [PlayingDevice::class, CarOutput::class])
+    @Suppress("UsePropertyAccessSyntax")
+    fun followsTimestampsAndFiltersWithoutAnOverlayAndStopsOnOutputOrPermissionLoss() {
+        val main = shadowOf(Looper.getMainLooper())
+        val (adapter, profile, route) = connectCar()
         ShadowSettings.setCanDrawOverlays(false)
         MediaSourceStore.saveSelectedPackage(app, apple)
         QuickFloatingStore.setDesiredVisible(app, false)
@@ -184,7 +256,7 @@ class BluetoothLyricsRelayTest {
         fun playback(state: Int, position: Long) {
             input.setPlaybackState(PlaybackState.Builder().setState(state, position, 1f).build())
             val media = requireNotNull(CurrentMediaReader.currentMediaFromController(controller))
-            relay.update(media, renderer)
+            relay.update(media, renderer, controller.sessionToken)
             main.idle()
         }
         fun output(): BluetoothLyricsMetadata? {
@@ -192,10 +264,7 @@ class BluetoothLyricsRelayTest {
             return session?.let { ReflectionHelpers.getField(it, "metadata") }
         }
         fun remoteKey(code: Int) {
-            val session = ReflectionHelpers.getField<BluetoothLyricsSession>(relay, "session")
-            val proxy = ReflectionHelpers.getField<MediaSession>(session, "proxy")
-            val handler = ReflectionHelpers.getField<Any>(proxy, "mCallback")
-            val callback = ReflectionHelpers.getField<MediaSession.Callback>(handler, "mCallback")
+            val callback = callbackOf(relay)
             for (action in listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) {
                 assertTrue(callback.onMediaButtonEvent(Intent(Intent.ACTION_MEDIA_BUTTON)
                     .putExtra(Intent.EXTRA_KEY_EVENT, KeyEvent(action, code))))

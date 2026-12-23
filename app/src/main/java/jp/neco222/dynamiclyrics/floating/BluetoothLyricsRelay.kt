@@ -27,10 +27,12 @@ internal class BluetoothLyricsRelay(
     private val onPublicationChanged: () -> Unit = {},
 ) : AutoCloseable {
     private var currentMedia = CurrentMediaInfo.Empty
+    private var displayedSource: MediaSession.Token? = null
     private var renderer: FloatingLyricsRenderer? = null
 
-    fun update(media: CurrentMediaInfo, lyrics: FloatingLyricsRenderer?) {
+    fun update(media: CurrentMediaInfo, lyrics: FloatingLyricsRenderer?, sourceToken: MediaSession.Token) {
         currentMedia = media
+        displayedSource = sourceToken
         renderer = lyrics
         refresh()
     }
@@ -75,7 +77,11 @@ internal class BluetoothLyricsRelay(
             monitor.start()
             val active = monitor.activeRoutes(filter::allows) ?: return stopPublishing()
             val controllers = CurrentMediaReader.getActiveControllers(context)
-            val source = CurrentMediaReader.selectedController(controllers, APPLE_MUSIC) ?: return stopPublishing()
+            // Two Apple Music sessions can have identical metadata. Only the displayed session
+            // may receive controls, even if the ordering of active controllers has changed.
+            val source = controllers.firstOrNull {
+                it.packageName == APPLE_MUSIC && it.sessionToken == displayedSource
+            } ?: return stopPublishing()
             // A2DP can belong to another app when a phone supports separate audio outputs.
             if (controllers.any { it.isCompetingPlayer() }) return stopPublishing()
             val continuing = publishedRoutes == active && publishedSource == source.sessionToken
@@ -88,9 +94,9 @@ internal class BluetoothLyricsRelay(
             // The source can acquire a new AudioTrack on resume or track change. Re-establish
             // the proxy once then, never on every lyric or when another player has taken over.
             val song = currentMedia.playbackLyricsKey()
-            val restarting = attempts == 0 && continuing && initial.state == PlaybackState.STATE_PLAYING &&
-                (!wasPlaying || song != publishedSong || sourceRegainedPriority(source))
             val output = session ?: BluetoothLyricsSession(context, ::refresh).also { session = it }
+            val restarting = attempts == 0 && continuing && initial.state == PlaybackState.STATE_PLAYING &&
+                (((!wasPlaying || song != publishedSong) && !output.ownsMediaKeys()) || sourceRegainedPriority(source))
             if (!output.startAudio(restart = restarting)) return stopPublishing()
             val devices = output.routedDevices()
             // A new AudioTrack can take a few mixer cycles to report its output. Do not expose
@@ -119,7 +125,7 @@ internal class BluetoothLyricsRelay(
             val now = SystemClock.elapsedRealtime()
             val position = clock.sample(playback, now)
             val frame = position?.let { renderer?.bluetoothFrame(it) }
-            output.publish(source, media.copy(positionMs = position ?: 0L), frame?.line, playback, cover)
+            output.publish(source, media.copy(positionMs = position ?: 0L), frame?.line, playback, cover, devices)
             if (!output.isPublished) return stopPublishing()
             if (media.isPlaying && (!wasPlaying || song != publishedSong)) checkPriorityAfter = now + 400L
             publishedRoutes = active
@@ -179,6 +185,7 @@ internal class BluetoothLyricsRelay(
     fun stop() {
         releaseRoutes()
         currentMedia = CurrentMediaInfo.Empty
+        displayedSource = null
         renderer = null
     }
 

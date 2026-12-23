@@ -146,7 +146,7 @@ internal class PlaybackRuntime(private val app: Context) {
         // An opaque, stable recording ID avoids transmitting player-specific URIs and local paths.
         val id = previous?.id ?: UUID.nameUUIDFromBytes(key.value.toByteArray()).toString()
         current = Snapshot(key, controller.sessionToken, id, media, state, metadata, timeline, loading)
-        bluetooth.update(media, timeline)
+        bluetooth.update(media, timeline, controller.sessionToken)
         lastBluetoothCheck = SystemClock.elapsedRealtime()
         render()
     }
@@ -191,7 +191,7 @@ internal class PlaybackRuntime(private val app: Context) {
         val watchBluetooth = bluetooth.isPublishing && media.isPlaying
         if (!onScreen && !discord.canPublish && !watchBluetooth) return
         if (watchBluetooth && SystemClock.elapsedRealtime() - lastBluetoothCheck >= 2_000L) {
-            bluetooth.update(media, snapshot.timeline)
+            bluetooth.update(media, snapshot.timeline, snapshot.token)
             lastBluetoothCheck = SystemClock.elapsedRealtime()
         }
         val nextPoll = when {

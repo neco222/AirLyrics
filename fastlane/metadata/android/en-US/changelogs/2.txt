@@ -1,0 +1,1 @@
+Changed how Bluetooth play, pause, next and previous buttons reach the Apple Music session shown alongside the lyrics. Next and previous presses are never retried automatically to avoid skipping twice.

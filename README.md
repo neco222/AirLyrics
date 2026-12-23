@@ -21,7 +21,7 @@
 
 ## インストール
 
-**Android 8.0 以上の ARM64 端末**で [DynamicLyrics-v1.0.0-arm64-v8a.apk](https://github.com/neco222/DynamicLyrics/releases/download/v1.0.0/DynamicLyrics-v1.0.0-arm64-v8a.apk) をダウンロードし、Android の案内に従ってインストールします。日本語に切り替えるには **Settings → System → Language → 日本語** を選びます。
+**Android 8.0 以上の ARM64 端末**で [DynamicLyrics-v1.0.1-arm64-v8a.apk](https://github.com/neco222/DynamicLyrics/releases/download/v1.0.1/DynamicLyrics-v1.0.1-arm64-v8a.apk) をダウンロードし、Android の案内に従ってインストールします。日本語に切り替えるには **Settings → System → Language → 日本語** を選びます。
 
 配布版は、アプリを開いたときや前面に戻したときに、端末の日付で 1 日 1 回 GitHub の更新情報を確認します。新版の案内で **更新** を押すとダウンロードが始まります。完了後に **インストール** を押し、Android で確認してください。**設定 → アプリ情報** のバージョン番号から手動でも確認できます。
 

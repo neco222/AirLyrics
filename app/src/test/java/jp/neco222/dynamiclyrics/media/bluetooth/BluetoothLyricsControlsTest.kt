@@ -2,9 +2,11 @@ package jp.neco222.dynamiclyrics.media.bluetooth
 
 import android.content.Context
 import android.content.Intent
+import android.media.MediaMetadata
 import android.media.session.MediaController
 import android.media.session.MediaSession
 import android.media.session.PlaybackState
+import android.os.Looper
 import android.view.KeyEvent
 import androidx.test.core.app.ApplicationProvider
 import jp.neco222.dynamiclyrics.media.model.CurrentMediaInfo
@@ -16,13 +18,16 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.Implementation
 import org.robolectric.annotation.Implements
 import org.robolectric.shadow.api.Shadow
 import org.robolectric.shadows.ShadowMediaController
+import org.robolectric.shadows.ShadowSystemClock
 import org.robolectric.shadows.ShadowTransportControls
 import org.robolectric.util.ReflectionHelpers
+import java.time.Duration
 
 @RunWith(RobolectricTestRunner::class)
 @Config(shadows = [BluetoothLyricsControlsTest.Player::class, BluetoothLyricsControlsTest.Controls::class])
@@ -31,10 +36,12 @@ class BluetoothLyricsControlsTest {
     class Player : ShadowMediaController() {
         val keys = mutableListOf<Pair<Int, Int>>()
         var accepts = true
+        var failAfterDispatch = false
 
         @Implementation
         protected fun dispatchMediaButtonEvent(event: KeyEvent): Boolean {
             keys += event.keyCode to event.action
+            check(!failAfterDispatch)
             return accepts
         }
     }
@@ -62,6 +69,7 @@ class BluetoothLyricsControlsTest {
     @Before
     fun start() {
         player.setPackageName(media.sourcePackage)
+        setTrack("track-one")
         state(PlaybackState.STATE_PLAYING, 0L)
         assertTrue(output.startAudio())
         output.publish(controller, media, "line")
@@ -76,8 +84,13 @@ class BluetoothLyricsControlsTest {
         apple.release()
     }
 
-    private fun state(status: Int, actions: Long) {
-        player.setPlaybackState(PlaybackState.Builder().setActions(actions)
+    private fun setTrack(id: String) {
+        player.setMetadata(MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE, media.title)
+            .putString(MediaMetadata.METADATA_KEY_MEDIA_ID, id).build())
+    }
+
+    private fun state(status: Int, actions: Long, queueId: Long = 1L) {
+        player.setPlaybackState(PlaybackState.Builder().setActions(actions).setActiveQueueItemId(queueId)
             .setState(status, 400, if (status == PlaybackState.STATE_PLAYING) 1f else 0f).build())
     }
 
@@ -89,6 +102,10 @@ class BluetoothLyricsControlsTest {
         assertTrue(press(key, KeyEvent.ACTION_DOWN))
         assertTrue(press(key, KeyEvent.ACTION_UP))
     }
+
+    private fun pair(key: Int) = listOf(key to KeyEvent.ACTION_DOWN, key to KeyEvent.ACTION_UP)
+
+    private fun waitForResponse() = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(1_100))
 
     @Test
     fun advertisesDedicatedButtonsEvenWhenThePlayerProvidesNoMask() {
@@ -108,22 +125,154 @@ class BluetoothLyricsControlsTest {
         assertTrue(press(KeyEvent.KEYCODE_MEDIA_NEXT, KeyEvent.ACTION_DOWN, repeat = 1))
         assertTrue(press(KeyEvent.KEYCODE_MEDIA_NEXT, KeyEvent.ACTION_UP))
         click(KeyEvent.KEYCODE_MEDIA_PREVIOUS)
-        state(PlaybackState.STATE_PLAYING, PlaybackState.ACTION_PLAY_PAUSE)
-        click(KeyEvent.KEYCODE_MEDIA_PAUSE)
-        assertEquals(listOf("pause", "play", "next", "previous", "pause"), controls.commands)
+        assertEquals(listOf("pause", "play", "next", "previous"), controls.commands)
         assertTrue(player.keys.isEmpty())
     }
 
     @Test
-    fun dedicatedButtonsDoNotDependOnWhetherThePlayerHandlesRawKeys() {
+    fun advertisedButtonsSendOnePressAndReleaseToTheSourceWithoutAnExtraCommand() {
         state(PlaybackState.STATE_PLAYING, PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or
             PlaybackState.ACTION_SKIP_TO_NEXT or PlaybackState.ACTION_SKIP_TO_PREVIOUS)
         click(KeyEvent.KEYCODE_MEDIA_PAUSE)
         click(KeyEvent.KEYCODE_MEDIA_PLAY)
         click(KeyEvent.KEYCODE_MEDIA_NEXT)
         click(KeyEvent.KEYCODE_MEDIA_PREVIOUS)
-        assertEquals(listOf("pause", "play", "next", "previous"), controls.commands)
+        waitForResponse()
+        assertTrue(controls.commands.isEmpty())
+        assertEquals(pair(KeyEvent.KEYCODE_MEDIA_PAUSE) + pair(KeyEvent.KEYCODE_MEDIA_PLAY) +
+            pair(KeyEvent.KEYCODE_MEDIA_NEXT) + pair(KeyEvent.KEYCODE_MEDIA_PREVIOUS), player.keys)
+    }
+
+    @Test
+    fun repeatedDedicatedPausesCannotBecomeADoubleTapToSkipOnToggleOnlyPlayers() {
+        state(PlaybackState.STATE_PLAYING, PlaybackState.ACTION_PLAY_PAUSE or PlaybackState.ACTION_SKIP_TO_NEXT)
+        click(KeyEvent.KEYCODE_MEDIA_PAUSE)
+        click(KeyEvent.KEYCODE_MEDIA_PAUSE)
+        state(PlaybackState.STATE_PAUSED, PlaybackState.ACTION_PLAY_PAUSE)
+        click(KeyEvent.KEYCODE_MEDIA_PLAY)
+        waitForResponse()
         assertTrue(player.keys.isEmpty())
+        assertEquals(listOf("pause", "pause", "play"), controls.commands)
+    }
+
+    @Test
+    fun deliveredSkipsAreNeverRetriedEvenWhenTheSongDoesNotChange() {
+        state(PlaybackState.STATE_PLAYING, BLUETOOTH_TRANSPORT_ACTIONS)
+        assertTrue(press(KeyEvent.KEYCODE_MEDIA_NEXT, KeyEvent.ACTION_DOWN))
+        assertTrue(press(KeyEvent.KEYCODE_MEDIA_NEXT, KeyEvent.ACTION_DOWN, repeat = 2))
+        assertTrue(press(KeyEvent.KEYCODE_MEDIA_NEXT, KeyEvent.ACTION_UP))
+        waitForResponse()
+        click(KeyEvent.KEYCODE_MEDIA_NEXT)
+        callback.onSkipToPrevious()
+        waitForResponse()
+        assertEquals(pair(KeyEvent.KEYCODE_MEDIA_NEXT) + pair(KeyEvent.KEYCODE_MEDIA_NEXT) +
+            pair(KeyEvent.KEYCODE_MEDIA_PREVIOUS), player.keys)
+        assertTrue(controls.commands.isEmpty())
+    }
+
+    @Test
+    fun rejectedKeysUseOneCommandAndDoNotRetryWhenTheKeyIsReleased() {
+        state(PlaybackState.STATE_PLAYING, BLUETOOTH_TRANSPORT_ACTIONS)
+        player.accepts = false
+        click(KeyEvent.KEYCODE_MEDIA_NEXT)
+        click(KeyEvent.KEYCODE_MEDIA_PREVIOUS)
+        click(KeyEvent.KEYCODE_MEDIA_PAUSE)
+        waitForResponse()
+        assertEquals(listOf("next", "previous", "pause"), controls.commands)
+        assertEquals(listOf(KeyEvent.KEYCODE_MEDIA_NEXT, KeyEvent.KEYCODE_MEDIA_PREVIOUS,
+            KeyEvent.KEYCODE_MEDIA_PAUSE).map { it to KeyEvent.ACTION_DOWN }, player.keys)
+    }
+
+    @Test
+    fun uncertainDeliveryOrRejectedReleaseNeverIssuesASecondSkip() {
+        state(PlaybackState.STATE_PLAYING, BLUETOOTH_TRANSPORT_ACTIONS)
+        assertTrue(press(KeyEvent.KEYCODE_MEDIA_NEXT, KeyEvent.ACTION_DOWN))
+        player.accepts = false
+        assertTrue(press(KeyEvent.KEYCODE_MEDIA_NEXT, KeyEvent.ACTION_UP))
+        player.failAfterDispatch = true
+        callback.onSkipToPrevious()
+        waitForResponse()
+        assertEquals(pair(KeyEvent.KEYCODE_MEDIA_NEXT) +
+            (KeyEvent.KEYCODE_MEDIA_PREVIOUS to KeyEvent.ACTION_DOWN), player.keys)
+        assertTrue(controls.commands.isEmpty())
+    }
+
+    @Test
+    fun aSlowPauseMayFallBackOnceWithoutChangingHowSubsequentButtonsAreSent() {
+        state(PlaybackState.STATE_PLAYING, BLUETOOTH_TRANSPORT_ACTIONS)
+        click(KeyEvent.KEYCODE_MEDIA_PAUSE)
+        assertTrue(controls.commands.isEmpty())
+        waitForResponse()
+        assertEquals(listOf("pause"), controls.commands)
+        state(PlaybackState.STATE_PAUSED, BLUETOOTH_TRANSPORT_ACTIONS)
+        output.publish(controller, media.copy(isPlaying = false), "line")
+        click(KeyEvent.KEYCODE_MEDIA_PLAY)
+        click(KeyEvent.KEYCODE_MEDIA_NEXT)
+        waitForResponse()
+        assertEquals(listOf("pause"), controls.commands)
+        assertEquals(pair(KeyEvent.KEYCODE_MEDIA_PAUSE) + pair(KeyEvent.KEYCODE_MEDIA_PLAY) +
+            pair(KeyEvent.KEYCODE_MEDIA_NEXT), player.keys)
+    }
+
+    @Test
+    fun elapsedDeadlineAndLiveTrackChangesCancelFallbackEvenBeforeTheDisplayRefreshes() {
+        state(PlaybackState.STATE_PLAYING, BLUETOOTH_TRANSPORT_ACTIONS)
+        callback.onPause()
+        setTrack("another-song-with-the-same-title")
+        waitForResponse()
+        callback.onPause()
+        state(PlaybackState.STATE_PLAYING, BLUETOOTH_TRANSPORT_ACTIONS, queueId = 2)
+        waitForResponse()
+        callback.onPause()
+        ShadowSystemClock.advanceBy(Duration.ofSeconds(20))
+        waitForResponse()
+        assertTrue(controls.commands.isEmpty())
+    }
+
+    @Test
+    fun playCanFallBackOnlyIfTheSameSessionIsStillPaused() {
+        state(PlaybackState.STATE_PAUSED, BLUETOOTH_TRANSPORT_ACTIONS)
+        callback.onPlay()
+        waitForResponse()
+        waitForResponse()
+        assertEquals(listOf("play"), controls.commands)
+        callback.onPlay()
+        callback.onRewind()
+        waitForResponse()
+        callback.onPlay()
+        callback.onFastForward()
+        waitForResponse()
+        assertEquals(listOf("play"), controls.commands)
+    }
+
+    @Test
+    fun aNewLineDoesNotCancelTheCheckButTheNextSongAndDisconnectionDo() {
+        state(PlaybackState.STATE_PLAYING, BLUETOOTH_TRANSPORT_ACTIONS)
+        click(KeyEvent.KEYCODE_MEDIA_PAUSE)
+        output.publish(controller, media, "second")
+        waitForResponse()
+        assertEquals(listOf("pause"), controls.commands)
+        click(KeyEvent.KEYCODE_MEDIA_PAUSE)
+        output.publish(controller, media.copy(title = "Next"), "third")
+        waitForResponse()
+        click(KeyEvent.KEYCODE_MEDIA_PAUSE)
+        output.close()
+        waitForResponse()
+        assertEquals(listOf("pause"), controls.commands)
+    }
+
+    @Test
+    fun delayedStateUpdateAndAnInterveningSkipNeverPauseTheWrongSong() {
+        state(PlaybackState.STATE_PLAYING, BLUETOOTH_TRANSPORT_ACTIONS)
+        callback.onPause()
+        state(PlaybackState.STATE_PAUSED, BLUETOOTH_TRANSPORT_ACTIONS)
+        waitForResponse()
+        callback.onPlay()
+        click(KeyEvent.KEYCODE_MEDIA_NEXT)
+        waitForResponse()
+        assertEquals(pair(KeyEvent.KEYCODE_MEDIA_PAUSE) + pair(KeyEvent.KEYCODE_MEDIA_PLAY) +
+            pair(KeyEvent.KEYCODE_MEDIA_NEXT), player.keys)
+        assertTrue(controls.commands.isEmpty())
     }
 
     @Test

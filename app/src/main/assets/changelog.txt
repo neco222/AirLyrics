@@ -1,3 +1,16 @@
+v1.0.1 - 2026-12-24
+
+Changed
+- Bluetooth 機器からの再生・一時停止・曲送り・曲戻しの操作を転送する方法を変更しました。二重操作を防ぐため、曲送りと曲戻しの指示は自動で再送しません。
+
+- Changed how play, pause, next track and previous track commands from Bluetooth devices are forwarded. To avoid skipping twice, next and previous track commands are never retried automatically.
+
+- 更改了转发蓝牙设备的播放、暂停、下一首和上一首指令的方式。为避免重复切歌，下一首和上一首指令不会自动重发。
+
+- 變更了轉送藍牙裝置的播放、暫停、下一首和上一首指令的方式。為避免重複切換歌曲，下一首和上一首指令不會自動重送。
+
+- Cambiamos la forma de transmitir las órdenes de reproducción, pausa y cambio de pista de los dispositivos Bluetooth. Para evitar saltos dobles, las órdenes de pasar a la pista siguiente o anterior no se reenvían automáticamente.
+
 v1.0.0 - 2026-12-23
 
 Added

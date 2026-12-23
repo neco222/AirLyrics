@@ -21,7 +21,7 @@
 
 ## 安装
 
-在 **Android 8.0 及以上的 ARM64 设备**上下载 [DynamicLyrics-v1.0.0-arm64-v8a.apk](https://github.com/neco222/DynamicLyrics/releases/download/v1.0.0/DynamicLyrics-v1.0.0-arm64-v8a.apk)，按照 Android 提示安装。在 **设置 → 系统 → 语言** 中可切换界面语言。要使用日语，请选择 **日本語**。
+在 **Android 8.0 及以上的 ARM64 设备**上下载 [DynamicLyrics-v1.0.1-arm64-v8a.apk](https://github.com/neco222/DynamicLyrics/releases/download/v1.0.1/DynamicLyrics-v1.0.1-arm64-v8a.apk)，按照 Android 提示安装。在 **设置 → 系统 → 语言** 中可切换界面语言。要使用日语，请选择 **日本語**。
 
 正式版会在启动或回到前台时从 GitHub 获取更新信息，按设备本地日期每天自动检查一次。发现新版本时，点击 **更新** 才会下载 APK。下载完成后，点击 **安装** 并在 Android 中确认。也可以在 **设置 → 关于** 中点击版本号手动检查。
 

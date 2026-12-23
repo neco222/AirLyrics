@@ -11,6 +11,7 @@ import android.media.MediaDescription
 import android.media.MediaMetadata
 import android.media.session.MediaController
 import android.media.session.MediaSession
+import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
 import android.os.Build
 import android.os.Bundle
@@ -34,6 +35,8 @@ internal class BluetoothLyricsSession(
 
     private var audio: AudioTrack? = null
     private var proxy: MediaSession? = null
+    private var controls: BluetoothLyricsCallback? = null
+    private var outputIds = emptySet<Int>()
     private var sourceToken: MediaSession.Token? = null
     private var metadata: BluetoothLyricsMetadata? = null
     private var rejectedArtwork: Bitmap? = null
@@ -41,10 +44,21 @@ internal class BluetoothLyricsSession(
     private var itemId = 0L
     val isPublished: Boolean get() = proxy?.isActive == true
 
+    fun ownsMediaKeys(): Boolean {
+        val token = proxy?.sessionToken ?: return false
+        if (Build.VERSION.SDK_INT < 33) return false
+        return runCatching {
+            app.getSystemService(MediaSessionManager::class.java)?.mediaKeyEventSession == token
+        }.getOrDefault(false)
+    }
+
     private val routeListener = AudioRouting.OnRoutingChangedListener { routing ->
         // Discard callbacks queued before close() or a track replacement.
         if (routing === audio) {
-            releaseSession()
+            // A new listener also reports the existing route. Keep its session and button
+            // callback until the output really changes. The owner rechecks the full filter.
+            val current = routedDevices().map { it.id }.toSet()
+            if (current.isEmpty() || current != outputIds) releaseSession()
             onRouteChanged()
         }
     }
@@ -110,6 +124,7 @@ internal class BluetoothLyricsSession(
         lyric: String?,
         sourceState: PlaybackState? = controller.playbackState,
         artwork: Bitmap? = null,
+        devices: List<AudioDeviceInfo> = routedDevices(),
     ) {
         try {
             if (audio?.isRunning() != true || controller.packageName != media.sourcePackage ||
@@ -120,8 +135,14 @@ internal class BluetoothLyricsSession(
             }
             if (sourceToken != controller.sessionToken) releaseSession()
             val session = proxy ?: createSession(controller)
+            outputIds = devices.map { it.id }.toSet()
             if (artwork !== rejectedArtwork) rejectedArtwork = null
             val next = BluetoothLyricsMetadata.from(media, lyric, artwork.takeIf { rejectedArtwork == null })
+            controls?.observePlayback(
+                sourceState,
+                songChanged = metadata?.artist != next.artist || metadata?.album != next.album ||
+                    metadata?.durationMs != next.durationMs,
+            )
             if (next != metadata) {
                 itemId++
                 metadata = try {
@@ -157,13 +178,17 @@ internal class BluetoothLyricsSession(
         sourceToken = controller.sessionToken
         session.setExtras(Bundle().apply { putBoolean(PROXY_MARKER, true) })
         session.setPlaybackToLocal(attributes)
-        session.setCallback(BluetoothLyricsCallback(controller) { proxy === session }, mainHandler)
+        controls = BluetoothLyricsCallback(controller) { proxy === session && session.isActive }
+        session.setCallback(controls, mainHandler)
         return session
     }
 
     internal fun releaseSession() {
         val session = proxy ?: return
         proxy = null
+        controls?.close()
+        controls = null
+        outputIds = emptySet()
         sourceToken = null
         metadata = null
         rejectedArtwork = null

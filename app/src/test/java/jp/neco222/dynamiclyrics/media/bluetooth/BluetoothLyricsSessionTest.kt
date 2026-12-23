@@ -313,7 +313,7 @@ class BluetoothLyricsSessionTest {
 
     @Test
     @LooperMode(LooperMode.Mode.PAUSED)
-    fun routeChangeWithdrawsPublishedSessionBeforeNotifyingOwnerAndIgnoresOldCallbacks() {
+    fun sameRouteRetainsControlsButRouteLossWithdrawsThemAndIgnoresOldCallbacks() {
         val apple = MediaSession(context, "apple")
         val controller = MediaController(context, apple.sessionToken)
         shadowOf(controller).setPackageName(media.sourcePackage)
@@ -325,7 +325,7 @@ class BluetoothLyricsSessionTest {
         lateinit var session: BluetoothLyricsSession
         fun proxy(): MediaSession? = ReflectionHelpers.getField(session, "proxy")
         session = BluetoothLyricsSession(context) {
-            assertNull(proxy())
+            if (changes != 1) assertNull(proxy())
             changes++
         }
         try {
@@ -343,9 +343,11 @@ class BluetoothLyricsSessionTest {
             // Robolectric posts the current non-null route immediately on the new listener.
             main.idle()
             assertEquals(2, changes)
-            assertFalse(published.isActive)
+            assertTrue(published.isActive)
+            assertSame(published, proxy())
             session.publish(controller, media, "第二行")
             val restarted = requireNotNull(proxy())
+            assertSame(published, restarted)
             assertTrue(restarted.isActive)
             ShadowAudioTrack.setRoutedDevice(null)
             main.idle()
