@@ -41,6 +41,8 @@ impl Server {
                         Err(error) => panic!("accept: {error}"),
                     }
                 };
+                // Windows may inherit nonblocking mode from the listening socket.
+                stream.set_nonblocking(false).unwrap();
                 stream
                     .set_read_timeout(Some(Duration::from_secs(1)))
                     .unwrap();
