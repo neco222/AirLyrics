@@ -35,7 +35,7 @@ event.
   line choice; plain text is reported as lacking a synced version.
 
 The NetEase catalogue uses the ncmapi client with explicit limit and offset parameters. A manual
-EAPI lyric request uses `-1` to request lyric versions. AirLyrics keeps valid LRC if YRC or its
+EAPI lyric request uses `-1` to request lyric versions. DynamicLyrics keeps valid LRC if YRC or its
 translation fails to parse. LRC uses `tlyric` for translation and YRC uses `ytlrc`, each from the
 same response.
 

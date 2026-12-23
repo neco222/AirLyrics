@@ -97,7 +97,7 @@ pub(crate) struct NativeResult {
 }
 
 #[no_mangle]
-pub extern "system" fn Java_com_andsi_airlyrics_lyrics_providers_SongAliasNative_registerJson(
+pub extern "system" fn Java_jp_neco222_dynamiclyrics_lyrics_providers_SongAliasNative_registerJson(
     mut env: JNIEnv,
     _this: JObject,
     payload: JString,
@@ -137,7 +137,7 @@ pub extern "system" fn Java_com_andsi_airlyrics_lyrics_providers_SongAliasNative
 }
 
 #[no_mangle]
-pub extern "system" fn Java_com_andsi_airlyrics_lyrics_providers_InternationalTitleNative_resolveJson(
+pub extern "system" fn Java_jp_neco222_dynamiclyrics_lyrics_providers_InternationalTitleNative_resolveJson(
     mut env: JNIEnv,
     _this: JObject,
     title: JString,
@@ -166,7 +166,7 @@ pub extern "system" fn Java_com_andsi_airlyrics_lyrics_providers_InternationalTi
 
 // Keep the benchmark and existing native callers on the original-title entry point.
 #[no_mangle]
-pub extern "system" fn Java_com_andsi_airlyrics_lyrics_providers_SpicyLyricsNative_fetchLyricsJson(
+pub extern "system" fn Java_jp_neco222_dynamiclyrics_lyrics_providers_SpicyLyricsNative_fetchLyricsJson(
     env: JNIEnv,
     this: JObject,
     title: JString,
@@ -176,7 +176,7 @@ pub extern "system" fn Java_com_andsi_airlyrics_lyrics_providers_SpicyLyricsNati
     key: JString,
     lookup_id: jni::sys::jlong,
 ) -> jstring {
-    Java_com_andsi_airlyrics_lyrics_providers_SpicyLyricsNative_fetchLyricsForSearchJson(
+    Java_jp_neco222_dynamiclyrics_lyrics_providers_SpicyLyricsNative_fetchLyricsForSearchJson(
         env,
         this,
         title,
@@ -191,7 +191,7 @@ pub extern "system" fn Java_com_andsi_airlyrics_lyrics_providers_SpicyLyricsNati
 }
 
 #[no_mangle]
-pub extern "system" fn Java_com_andsi_airlyrics_lyrics_providers_SpicyLyricsNative_fetchLyricsForSearchJson(
+pub extern "system" fn Java_jp_neco222_dynamiclyrics_lyrics_providers_SpicyLyricsNative_fetchLyricsForSearchJson(
     mut env: JNIEnv,
     _this: JObject,
     title: JString,
@@ -229,7 +229,7 @@ pub extern "system" fn Java_com_andsi_airlyrics_lyrics_providers_SpicyLyricsNati
 }
 
 #[no_mangle]
-pub extern "system" fn Java_com_andsi_airlyrics_lyrics_providers_SpicyLyricsNative_fetchLyricsBySpotifyIdJson(
+pub extern "system" fn Java_jp_neco222_dynamiclyrics_lyrics_providers_SpicyLyricsNative_fetchLyricsBySpotifyIdJson(
     mut env: JNIEnv,
     _this: JObject,
     spotify_id: JString,
@@ -267,7 +267,7 @@ pub extern "system" fn Java_com_andsi_airlyrics_lyrics_providers_SpicyLyricsNati
 }
 
 #[no_mangle]
-pub extern "system" fn Java_com_andsi_airlyrics_lyrics_providers_AppleLyricsNative_requestManualJson(
+pub extern "system" fn Java_jp_neco222_dynamiclyrics_lyrics_providers_AppleLyricsNative_requestManualJson(
     mut env: JNIEnv,
     _this: JObject,
     request: JString,
@@ -290,7 +290,7 @@ pub extern "system" fn Java_com_andsi_airlyrics_lyrics_providers_AppleLyricsNati
 }
 
 #[no_mangle]
-pub extern "system" fn Java_com_andsi_airlyrics_lyrics_providers_AppleLyricsNative_fetchLyricsJson(
+pub extern "system" fn Java_jp_neco222_dynamiclyrics_lyrics_providers_AppleLyricsNative_fetchLyricsJson(
     mut env: JNIEnv,
     _this: JObject,
     title: JString,
@@ -327,7 +327,7 @@ pub extern "system" fn Java_com_andsi_airlyrics_lyrics_providers_AppleLyricsNati
 }
 
 #[no_mangle]
-pub extern "system" fn Java_com_andsi_airlyrics_lyrics_providers_NeteaseLyricsNative_fetchBestLyricsJson(
+pub extern "system" fn Java_jp_neco222_dynamiclyrics_lyrics_providers_NeteaseLyricsNative_fetchBestLyricsJson(
     env: JNIEnv,
     this: JObject,
     title: JString,
@@ -340,7 +340,7 @@ pub extern "system" fn Java_com_andsi_airlyrics_lyrics_providers_NeteaseLyricsNa
 }
 
 #[no_mangle]
-pub extern "system" fn Java_com_andsi_airlyrics_lyrics_providers_MusixmatchLyricsNative_fetchBestLyricsJson(
+pub extern "system" fn Java_jp_neco222_dynamiclyrics_lyrics_providers_MusixmatchLyricsNative_fetchBestLyricsJson(
     mut env: JNIEnv,
     _this: JObject,
     title: JString,
@@ -393,7 +393,7 @@ pub extern "system" fn Java_com_andsi_airlyrics_lyrics_providers_MusixmatchLyric
 }
 
 #[no_mangle]
-pub extern "system" fn Java_com_andsi_airlyrics_lyrics_providers_LrclibLyricsNative_fetchBestLyricsJson(
+pub extern "system" fn Java_jp_neco222_dynamiclyrics_lyrics_providers_LrclibLyricsNative_fetchBestLyricsJson(
     mut env: JNIEnv,
     _this: JObject,
     title: JString,
@@ -447,7 +447,7 @@ pub extern "system" fn Java_com_andsi_airlyrics_lyrics_providers_LrclibLyricsNat
 }
 
 #[no_mangle]
-pub extern "system" fn Java_com_andsi_airlyrics_lyrics_providers_LyricsNativeCancellation_cancelLookup(
+pub extern "system" fn Java_jp_neco222_dynamiclyrics_lyrics_providers_LyricsNativeCancellation_cancelLookup(
     _env: JNIEnv,
     _this: JObject,
     lookup_id: jni::sys::jlong,
@@ -456,7 +456,7 @@ pub extern "system" fn Java_com_andsi_airlyrics_lyrics_providers_LyricsNativeCan
 }
 
 #[no_mangle]
-pub extern "system" fn Java_com_andsi_airlyrics_lyrics_providers_LyricsNativeCancellation_clearLookup(
+pub extern "system" fn Java_jp_neco222_dynamiclyrics_lyrics_providers_LyricsNativeCancellation_clearLookup(
     _env: JNIEnv,
     _this: JObject,
     lookup_id: jni::sys::jlong,

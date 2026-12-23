@@ -1,97 +1,82 @@
-# Privacy Policy
+# DynamicLyrics プライバシーポリシー
 
-[English](PRIVACY.md) · [简体中文](PRIVACY.zh-CN.md)
+[日本語](PRIVACY.md) · [简体中文](PRIVACY.zh-CN.md) · [使い方](README.md)
 
-AirLyrics shows synced lyrics in a floating window on Android. The developer receives no personal
-data from the app. Online features connect directly to the services they use.
+DynamicLyrics は Android の再生情報を使って歌詞を表示します。広告、利用状況の解析、追跡、クラッシュの自動報告のための SDK は使いません。歌詞の検索や更新確認では各サービスに接続します。Discord での共有を有効にした場合は、LRCHub を経由して再生情報を送信します。
 
-## Data collection
+## 権限と用途
 
-AirLyrics has no server that collects personal data.
+| 権限・機能 | 使用目的 |
+| --- | --- |
+| 通知へのアクセス | 再生中のアプリ、曲名、アーティスト、アルバム、ジャケット、再生位置や操作方法などを端末上で確認します。 |
+| 他のアプリの上に表示 | フローティング歌詞を表示します。 |
+| 通知・フォアグラウンドサービス | 歌詞の表示を続け、通知に操作ボタンを表示します。通知の表示許可は任意です。 |
+| 使用状況へのアクセス | Android 10 以上で「表示対象のアプリ」を使う場合に、選んだアプリが画面に出ているかを確認します。 |
+| 付近のデバイス・Bluetooth | Bluetooth 歌詞機能でペアリング済みの機器を一覧表示し、音声の出力先を確認します。 |
+| インターネット・ネットワークの状態 | 歌詞の検索、Apple Music へのサインイン、フォントの取得、更新確認、LRCHub への接続と Discord 連携に使います。 |
+| ファイル選択 | 指定した歌詞やフォントの読み込み、歌詞の保存や書き出しに使います。 |
+| 不明なアプリのインストール | アプリ内更新に対応した配布版が、Android に更新用 APK のインストールを依頼します。 |
 
-AirLyrics does not use analytics, advertising SDKs, tracking SDKs, its own account system, or crash-reporting services. Apple Music sign-in is optional.
+通知の本文やアプリの使用履歴はアップロードしません。表示対象に選んだアプリの内容も読み取りません。
 
-## Permissions
+## 再生情報と歌詞の表示
 
-AirLyrics asks for each of these Android permissions only when a feature needs it.
+**メディア → システムを有効にする** は初期設定でオンです。通知へのアクセスを許可すると、再生中のアプリを自動で識別します。メディア画面には、取得できたジャケット、曲情報、再生位置、現在行とその前後の同期歌詞を表示します。プレーヤーの手動選択はありません。
 
-| Permission / access     | Purpose                                                                              |
-|-------------------------|--------------------------------------------------------------------------------------|
-| Display over other apps | Shows the floating lyrics window above other apps                                    |
-| Notification access     | Detects current media playback information from local notifications / media sessions |
-| Notifications           | Keeps the foreground floating lyrics service visible to Android                      |
-| Usage access            | Checks whether apps selected in Display scope are visible (Android 10+)               |
-| Nearby devices          | Lists paired devices and checks the Bluetooth audio output for optional Bluetooth lyrics |
-| Internet access         | Searches for lyrics, signs in to Apple Music, and checks for app updates where available |
-| File picker             | Lets the user import or export local lyrics files                                    |
-| Install unknown apps    | Lets supported builds request installation of an update through Android              |
+システムをオフにすると、曲の認識、歌詞の同期、Bluetooth と Discord への再生情報の送信が停止します。個別の設定は残ります。フローティング歌詞も初期設定でオンですが、実際の表示には「他のアプリの上に表示」の許可が必要です。**フローティング歌詞だけを非表示にしても、Bluetooth と Discord の共有は停止しません。**
 
-Notification access is used locally on the device to detect media playback metadata such as the playing app, title, artist, album, playback state, and available media controls. AirLyrics does not upload notification content.
+## Bluetooth と他の画面への表示
 
-Usage access is optional and used locally only for Display scope. AirLyrics does not read app content or upload usage data.
+**「Bluetoothに歌詞を表示」は初期設定でオンです。** Android 12 以上では「付近のデバイス」の許可が必要です。**設定 → システム** または **歌詞表示** からオフにしたり、表示を許可する機器を制限したりできます。
 
-Bluetooth lyrics is off by default. If enabled, AirLyrics saves the addresses of the devices you
-select in private app storage. It does not scan for nearby devices or upload Bluetooth identifiers.
-While the selected Bluetooth output is active, the current line and track information are published
-as Android media metadata. Other media controls, including a lock screen, watch, or app with
-notification access, may also read this information. Device selection controls when publishing starts
-and stops. Android can share the metadata with more than one display.
+- 初期設定は空の **ブラックリスト** です。すべてのオーディオ機器が対象で、チェックした機器を除外します。
+- **ホワイトリスト** に切り替えると、チェックした機器だけが対象です。何も選ばなければどの機器にも表示しません。
+- 対象外の Bluetooth オーディオ機器が 1 台でも接続されていると、すべての機器への歌詞表示を停止します。選択した機器の Bluetooth アドレスはリスト別に端末内に保存します。周囲の機器のスキャンや、機器アドレスのアップロードは行いません。
 
-## Local data
+対象は、この端末の純正 Apple Music アプリで再生している曲だけです。Bluetooth の音声出力を確認できると、現在の歌詞 1 行、曲名、アーティスト、アルバム、再生時間・位置などを Android のメディアセッションに渡します。Apple Music が提供する端末上のジャケット画像を読み取れる場合は、メモリ上で縮小して渡します。Bluetooth 表示のために画像を外部サイトから取得したり、ファイルに保存したりすることはありません。
 
-AirLyrics may store app settings, selected media source information, apps selected for Display scope,
-local lyrics records, cached lyrics, and recent lyric download records on your device.
+Android が曲情報を共有するため、機器ごとに別の曲名は表示できません。ロック画面やスマートウォッチ、通知へのアクセスを許可された別のアプリにも曲情報や歌詞が表示されることがあります。
 
-If you sign in to Apple Music, AirLyrics encrypts the account token and storefront and saves them in
-private app storage. It migrates an existing session once it can encrypt it. Apple's sign-in page
-may store cookies in Android WebView.
+## Discord 連携と LRCHub
 
-Online lyrics requests send the data described below directly to lyrics providers and music catalogs.
-Other local data stays on the device unless you export, share, back up, or otherwise transfer it.
+**設定 → Discord → Discordで共有** は初期設定でオフです。連携の接続先は [LRCHub](https://lrchub.coreone.work) に固定されています。[マイページ](https://lrchub.coreone.work/mypage) で「Discordに連携する」を選んで追加認可を行い、Discord 側でもアクティビティの共有を有効にします。表示テンプレートはマイページで編集できます。
 
-## Online lyrics search
+- **認証情報**　入力した LRCHub の「復活の呪文」は、Android Keystore の鍵で暗号化し、バックアップ対象外のアプリ専用領域に保存します。保存した値は画面に再表示しません。LRCHub への HTTPS リクエストの認証ヘッダーに使います。URL や Discord の表示内容には含めません。
+- **接続確認**　保存時、「接続を確認」を押したとき、共有を有効にするときに、LRCHub の `/api/now-playing` へ `GET` で認証と連携状態を問い合わせます。呪文の保存だけで共有は始まりません。接続確認だけでは再生情報の有効期限は延びません。
+- **共有する情報**　共有中は、曲の識別子、曲名、アーティスト、アルバム、曲の長さ、再生位置、再生中かどうか、現在の歌詞 1 行を LRCHub に送ります。更新順を区別するため、一時的なセッション ID と連番も送ります。歌詞全文や、Spicy Lyrics など書き出しが制限された歌詞は送りません。Discord 上で情報を見られる人は、Discord の共有設定によって変わります。
+- **ジャケット**　プレーヤーから読み取れるジャケット画像がある場合は、小さな JPEG に変換して LRCHub にアップロードします。**公開 URL を知っている人なら、Discord の共有範囲に関係なく、最長 24 時間画像を閲覧できます。**
+- **更新と期限**　曲や歌詞の行が変わったときなどに `POST` で送信し、共有中は約 30 秒ごとにも更新します。Discord への反映は最短で約 4 秒です。通信が途切れると、最後に再生情報が受理されてから 90 秒で LRCHub 上の再生位置の進行が止まり、180 秒で再生情報が破棄されて Discord の表示が終了します。画像の期限は別です。
+- **停止と削除**　再生終了時や共有・システムをオフにしたときは、共有中の情報を消すために `DELETE` を送ります。成功すると再生情報とアップロード済みの画像が削除されます。通信できない場合はそれぞれの期限まで残ることがあります。端末から呪文を消すには、共有をオフにし、**削除** を押して確認します。端末で削除しても、LRCHub 側の Discord 認可は解除されません。
 
-When the user searches lyrics online, AirLyrics sends the search request required by the lyrics provider. This may include song-related metadata such as title, artist, album, and duration.
+## 端末に保存するデータ
 
-To match alternate titles, automatic lookups through NetEase Cloud Music, Musixmatch, or LRCLIB may also query the iTunes catalog and QQ Music. Some manual searches also use the iTunes catalog to match titles. The iTunes requests may include the song title, artist, or catalog identifiers. QQ Music requests may include the song title or track ID. These services also receive the requesting IP address.
+自動認識した再生アプリのパッケージ名を端末に保存し、システムをオフにすると消去します。設定、表示対象に選んだアプリ、歌詞と曲の対応、歌詞のキャッシュ・取得履歴、タイミング調整、フォントなども端末に保存します。保存済みの歌詞は **設定 → 歌詞** から管理できます。アンインストールするとアプリ専用領域は削除されます。自分で指定した外部フォルダや書き出し先のファイルは残る場合があります。
 
-When you select Unison, AirLyrics sends the search terms or the song title and artist directly to
-Unison. Automatic lookups may include the album and duration. Previews use the selected lyric version ID.
+**Apple Music** から歌詞を取得する場合、アプリ内で Apple のページを開いてサインインします。DynamicLyrics は Apple アカウントのパスワードを読み取りません。アカウントのトークンとストアの地域情報を暗号化してアプリ専用領域に保存し、認証の確認と歌詞の検索・取得のために Apple に送ります。このセッションは Android のバックアップと端末間転送から除外します。
 
-The **Try word-synced search** option connects directly to NetEase Cloud Music, Kugou, or QQ Music. Requests may include your query, the selected song ID or hash, and the provider's lyric ID and access key.
+**設定 → 歌詞 → Apple Music アカウント → サインアウト** で、保存したアカウントのトークンと地域情報が削除されます。Apple のページが Android WebView に保存した Cookie は残る場合があります。別の端末では再度サインインが必要です。
 
-Except for Apple Music account requests, AirLyrics does not add account tokens, analytics identifiers, or advertising identifiers to lyrics searches.
+**Spicy Lyrics** の歌詞とその編集内容は、取得から最長 30 日間、アプリ専用領域で利用できます。バックアップ、ファイルへの書き出し、共有の対象外です。期限後はアクセスを停止し、次に開こうとしたとき、アプリ起動時、または定期処理で削除します。アプリの停止中は Android が定期処理を遅らせることがあります。
 
-Apple Music sign-in takes place on Apple's page inside the app. AirLyrics does not read your Apple ID
-password. It sends the saved account token directly to Apple to validate your account and request lyrics.
+## 歌詞検索と外部サービス
 
-When you sign out of AirLyrics, it removes the saved token and storefront. Apple's WebView cookies
-may remain on the device. AirLyrics excludes the saved session from Android backup and device transfer.
-Sign in again on the new device to use Apple Music lyrics.
+自動検索を有効にした場合や手動で検索した場合、検索語、曲名、アーティスト、アルバム、再生時間、曲の ID など、取得に必要な情報を送ります。各サービスは接続元 IP アドレスなど通常の通信情報も受け取ります。各社のデータの取り扱いには、それぞれのポリシーが適用されます。
 
-When Spicy Lyrics is selected, AirLyrics uses a Spotify track ID supplied by the selected Spotify player or entered by you to request lyrics directly from the Spicy Lyrics API. Without an ID, it sends the song title to Spotify to identify the recording first. For pasted IDs, it also asks Spotify for the track title. Spicy requests use the app's publishable API key. These services receive normal network information such as the requesting IP address. No AirLyrics server is involved.
+- NetEase Cloud Music、Musixmatch、LRCLIB の自動検索では、別言語の曲名を照合するために iTunes と QQ Music にも問い合わせることがあります。手動検索でも iTunes を使う場合があります。
+- Unison には検索語や曲情報を、プレビュー時には選択した歌詞のバージョン ID を送ります。
+- 単語単位の同期歌詞を探すときは、NetEase Cloud Music、Kugou、QQ Music に検索条件、曲の ID やハッシュ、提供元の歌詞 ID やアクセスキーを送る場合があります。
+- Spicy Lyrics には Spotify の再生情報や入力した曲の ID を送り、アプリ用の公開キーで歌詞を取得します。ID の検索や入力した ID の曲名確認のために Spotify に曲情報や ID を送る場合があります。
 
-AirLyrics keeps Spicy lyrics and their edits in private app storage for up to 30 days after acquisition.
-It excludes this content from backup, file export, and sharing. After expiry, AirLyrics blocks access.
-It removes expired content when you try to open it, when the app starts, or during scheduled cleanup.
-Android may delay scheduled cleanup while the app is stopped.
+Apple Music のアカウント情報は Apple にのみ送ります。歌詞の検索に広告識別子や解析用の識別子は付けません。
 
-## App updates
+## 更新とフォント
 
-Builds with in-app updates enabled automatically check GitHub for new releases. GitHub receives normal network information such as the requesting IP address. Tapping **Update** downloads the APK to the app cache. Android asks for confirmation before installing it.
+アプリ内更新に対応した配布版は、アプリを開いたときや前面に戻したときに、端末の日付で 1 日 1 回、[GitHub Releases](https://github.com/neco222/DynamicLyrics/releases) から更新情報を自動取得します。確認した日付、結果、取得した更新情報と案内の有無を端末に保存します。新版の案内は 1 日 1 回です。自動確認に失敗しても当日の自動再試行はありません。**設定 → アプリ情報** のバージョン番号から手動でも確認できます。
 
-## Third-party services
+**更新** を押すと APK をアプリのキャッシュにダウンロードし、検証後に **インストール** を押すと Android が確認を求めます。一部のフォントをダウンロードするときも GitHub の配信先に接続します。これらの通信では GitHub に接続元 IP アドレスなどが伝わります。
 
-Online lyrics providers receive the requests needed to return lyrics. Apple also receives account requests when you sign in to Apple Music. Each service controls its own privacy practices.
+## 子どものプライバシーと変更
 
-## Children
+子どもに特化した情報収集は行いません。権限やデータの扱いが変わる場合は、この文書を更新します。
 
-AirLyrics is not designed to collect personal data from anyone, including children.
-
-## Changes
-
-This privacy policy may be updated when AirLyrics changes how permissions, local storage, or online lyrics search work.
-
-## Contact
-
-Post questions or report issues on [GitHub Issues](https://github.com/AirLyrics/AirLyrics/issues).
+ご質問は [GitHub Issues](https://github.com/neco222/DynamicLyrics/issues) にお寄せください。投稿は公開されるため、復活の呪文、アカウント情報、機器のアドレスなどを含めないでください。

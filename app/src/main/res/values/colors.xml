@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="airlyrics_window_background">#FFF9F3</color>
+    <color name="dynamiclyrics_window_background">#F5F7FB</color>
+    <color name="dynamiclyrics_primary">#155D93</color>
+    <color name="dynamiclyrics_on_primary">#FFFFFF</color>
+    <color name="dynamiclyrics_surface">#FFFFFF</color>
+    <color name="dynamiclyrics_on_surface">#172235</color>
 </resources>

@@ -1,19 +1,14 @@
-v1.2.12 - 2026-12-13
+v1.0.0 - 2026-12-23
 
 Added
-- Search Unison for lyrics.
-- Get word-by-word lyrics from LRCLIB and Musixmatch.
-- Rotate the floating window.
-- Save the current style as a preset.
-- Choose the order of lyrics and translations.
-- Try the Pop-in and Six Seven word animations. You can also hide unsung words.
-- Add interlude animations.
-- Add a few weird tips.
+- DynamicLyrics 初版。再生中のアプリを自動で認識し、ジャケット、再生位置、現在の歌詞と前後の行を表示します。
+- LRC・TTML の読み込み、歌詞検索、フローティング表示とタイミング調整に対応しました。
+- 純正 Apple Music での再生中は Bluetooth の曲名欄に歌詞を表示できます。初期設定は全機器が対象です。実機での動作は未検証です。
+- Discord 共有は初期オフです。LRCHub で表示内容を編集できます。共有時のジャケットは公開 URL から最長 24 時間閲覧できます。
+- アプリを開いたときに 1 日 1 回、GitHub の更新情報を確認します。ダウンロードは「更新」を押すと始まります。
 
-Improved
-- Drag a slider for a live preview or tap its value to adjust it.
-- Copy saved lyrics automatically when switching folders.
-- Add and refine animations and update some settings layouts.
-
-Fixed
-- Fix clipping in the floating window and missing lines in imported LRC files.
+- DynamicLyrics automatically detects the player and shows the artwork, playback position and surrounding lyric lines.
+- Search for lyrics, import LRC or TTML files, adjust timing and show synced lyrics over other apps.
+- With the official Apple Music app, display one line in a Bluetooth receiver’s title field. All receivers are allowed by default. Physical receivers remain untested.
+- Discord sharing through LRCHub is off by default. Customize the activity template on LRCHub. Shared cover art has a public URL valid for up to 24 hours.
+- Check GitHub for releases when opening the app, once per local day. Tap Update to start the download.

@@ -1,0 +1,155 @@
+package jp.neco222.dynamiclyrics.app.host
+
+import android.graphics.Canvas
+import android.graphics.drawable.GradientDrawable
+import android.view.Gravity
+import android.view.MotionEvent
+import android.view.View
+import jp.neco222.dynamiclyrics.ui.components.beginFloatingPanelContentReplacement
+import jp.neco222.dynamiclyrics.ui.components.endFloatingPanelChanges
+import androidx.core.view.doOnLayout
+import jp.neco222.dynamiclyrics.R
+import jp.neco222.dynamiclyrics.ui.components.FLOATING_PANEL_MOTION_ROOT
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import jp.neco222.dynamiclyrics.ui.components.AdaptiveGridLayout
+import jp.neco222.dynamiclyrics.ui.components.GridColumnPolicy
+import jp.neco222.dynamiclyrics.ui.components.SettingTileLayout
+import jp.neco222.dynamiclyrics.ui.components.SettingsPanelHeader
+import jp.neco222.dynamiclyrics.ui.components.panelResetButton
+import jp.neco222.dynamiclyrics.design.tokens.AirUiTokens
+import jp.neco222.dynamiclyrics.core.color.AirColorUtils
+import jp.neco222.dynamiclyrics.ui.components.applyAirScrollbar
+import jp.neco222.dynamiclyrics.ui.model.FloatingFocusBubbleHandle
+import jp.neco222.dynamiclyrics.ui.model.FloatingSettingTile
+import jp.neco222.dynamiclyrics.ui.model.MainUiHost
+import jp.neco222.dynamiclyrics.ui.theme.colorAccentSoft
+import jp.neco222.dynamiclyrics.ui.theme.colorBubble
+
+private val floatingTileColumnBreakpoints = GridColumnPolicy.Breakpoints(listOf(260, 630, 860))
+
+internal fun MainUiHost.settingGridImpl(vararg items: FloatingSettingTile): LinearLayout {
+    val gap = dp(AirUiTokens.Layout.SettingGap)
+    return AdaptiveGridLayout(
+        this, 4, gap, gap,
+        columnPolicy = floatingTileColumnBreakpoints
+    ).apply {
+        items.forEach { addView(floatingTile(it)) }
+        setPadding(0, 0, 0, dp(AirUiTokens.Layout.SettingGap))
+    }
+}
+
+internal fun MainUiHost.floatingTileImpl(item: FloatingSettingTile): View = SettingTileLayout(this, item)
+
+internal fun MainUiHost.floatingFocusBubbleImpl(
+    title: String,
+    subtitle: String,
+    onReset: (() -> Unit)?,
+    onClose: () -> Unit,
+    onUndo: (() -> Unit)?,
+    onInteraction: (() -> Unit)?,
+    content: LinearLayout.() -> Unit
+): FloatingFocusBubbleHandle {
+    val activity = this
+    val contentInset = dp(AirUiTokens.Space.PageH)
+    val header = SettingsPanelHeader(activity, title, subtitle, onUndo, onClose).apply {
+        setPaddingRelative(
+            dp(AirUiTokens.Space.PageH), dp(AirUiTokens.Space.Xxl),
+            dp(AirUiTokens.Space.Xl), dp(AirUiTokens.Space.Xl)
+        )
+    }
+    val contentContainer = LinearLayout(activity).apply {
+        orientation = LinearLayout.VERTICAL
+        setPaddingRelative(contentInset, 0, contentInset, if (onReset == null) contentInset else 0)
+        content()
+    }
+    val reset = onReset?.let { resetDefaults ->
+        panelResetButton(activity, R.string.ui_reset_to_default, contentInset, resetDefaults)
+    }
+    val scrollContent = if (reset == null) contentContainer else LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        addView(contentContainer, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        addView(reset)
+    }
+    val scroll = ScrollView(this).apply {
+        applyAirScrollbar(this@floatingFocusBubbleImpl)
+        isFillViewport = false
+        clipToPadding = false
+        addView(scrollContent, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+    }
+    val shell = object : LinearLayout(this) {
+        fun drawPanelContents(canvas: Canvas) = super.dispatchDraw(canvas)
+
+        override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+            if (event.actionMasked == MotionEvent.ACTION_DOWN) onInteraction?.invoke()
+            return super.dispatchTouchEvent(event)
+        }
+
+        override fun onDetachedFromWindow() {
+            onInteraction?.invoke()
+            endFloatingPanelChanges()
+            super.onDetachedFromWindow()
+        }
+
+        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+            val available = if (MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.UNSPECIFIED) {
+                dp(AirUiTokens.Layout.FloatingPanelMaxWidth)
+            } else MeasureSpec.getSize(widthMeasureSpec)
+            super.onMeasure(MeasureSpec.makeMeasureSpec(available.coerceAtMost(dp(AirUiTokens.Layout.FloatingPanelMaxWidth)), MeasureSpec.EXACTLY), heightMeasureSpec)
+        }
+    }.apply {
+        orientation = LinearLayout.VERTICAL
+        if (onUndo != null) isMotionEventSplittingEnabled = false
+        setTag(R.id.interaction_anchor, FLOATING_PANEL_MOTION_ROOT)
+        background = GradientDrawable().apply {
+            cornerRadius = dp(AirUiTokens.Radius.Dialog).toFloat()
+            setColor(AirColorUtils.opaqueRgb(colorBubble))
+            setStroke(dp(AirUiTokens.Stroke.Hairline), colorAccentSoft)
+        }
+        elevation = dp(AirUiTokens.Space.Xxl).toFloat()
+        clipToOutline = true
+        androidx.core.view.ViewCompat.setAccessibilityPaneTitle(this, title)
+        layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER).apply {
+            setMargins(dp(AirUiTokens.Radius.Md), dp(AirUiTokens.Radius.Md), dp(AirUiTokens.Radius.Md), dp(AirUiTokens.Radius.Md))
+        }
+        addView(header, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+    }
+
+    var contentRevision = 0
+    return FloatingFocusBubbleHandle(
+        view = shell,
+        titleView = header.titleView,
+        closeButton = header.closeButton,
+        drawContents = shell::drawPanelContents,
+        rebuildContent = {
+            val revision = ++contentRevision
+            val scrollY = scroll.scrollY
+            contentContainer.beginFloatingPanelContentReplacement()
+            contentContainer.removeAllViews()
+            contentContainer.content()
+            contentContainer.doOnLayout {
+                if (revision == contentRevision) scroll.scrollTo(0, scrollY)
+            }
+        },
+        updateActions = { resetEnabled, undo ->
+            reset?.isEnabled = resetEnabled
+            header.updateUndoAction(undo)
+        },
+        animateUndo = header::animateUndo,
+        finishUndoAnimation = header::finishUndoAnimation,
+        updateNavigation = { pageTitle, onBack ->
+            header.updateNavigation(pageTitle, onBack)
+            androidx.core.view.ViewCompat.setAccessibilityPaneTitle(shell, pageTitle ?: title)
+        },
+        updateHeaderAction = { view, hideReset ->
+            header.updateHeaderAction(view)
+            reset?.let {
+                it.visibility = if (hideReset) View.GONE else View.VISIBLE
+                contentContainer.setPaddingRelative(contentInset, 0, contentInset, if (hideReset) contentInset else 0)
+            }
+        }
+    )
+}

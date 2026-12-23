@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
-live_test=com.andsi.airlyrics.app.search.ManualSearchLiveInstrumentedTest
+live_test=jp.neco222.dynamiclyrics.app.search.ManualSearchLiveInstrumentedTest
 suite=${1:---fast}
-extended_annotation=com.andsi.airlyrics.test.ExtendedInstrumentationTest
-stress_annotation=com.andsi.airlyrics.test.SystemStressTest
-hardware_annotation=com.andsi.airlyrics.test.HardwareFrameTest
+extended_annotation=jp.neco222.dynamiclyrics.test.ExtendedInstrumentationTest
+stress_annotation=jp.neco222.dynamiclyrics.test.SystemStressTest
+hardware_annotation=jp.neco222.dynamiclyrics.test.HardwareFrameTest
 test_args=("-Pandroid.testInstrumentationRunnerArguments.notClass=$live_test")
 case "$suite" in
   --fast)
@@ -56,15 +56,15 @@ if [[ ${GITHUB_ACTIONS:-} == true && $(adb shell getprop ro.kernel.qemu | tr -d 
 fi
 device_abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r')
 case "$device_abi" in
-  x86_64) abi_args=(-Pairlyrics.buildX86_64=true) ;;
+  x86_64) abi_args=(-Pdynamiclyrics.buildX86_64=true) ;;
   arm64-v8a) abi_args=() ;;
   *) echo "Unsupported instrumentation device ABI: $device_abi" >&2; exit 2 ;;
 esac
-jni_library="app/src/main/jniLibs/$device_abi/libairlyrics_lyrics.so"
+jni_library="app/src/main/jniLibs/$device_abi/libdynamiclyrics_lyrics.so"
 rust_args=()
 rust_status='build required'
 if [[ -f "$jni_library" ]]; then
-  rust_args=(-Pairlyrics.skipRustBuild=true)
+  rust_args=(-Pdynamiclyrics.skipRustBuild=true)
   rust_status='already built'
 fi
 {

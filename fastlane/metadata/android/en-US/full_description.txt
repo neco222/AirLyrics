@@ -1,16 +1,17 @@
-AirLyrics is an open-source floating lyrics app for Android. It shows synced lyrics over other apps while music plays in a compatible player.
+Play music in your usual app and DynamicLyrics automatically follows the player. View cover art, playback position and the lyrics around the current line. Keep a floating lyric window visible while you use other apps.
 
-Follow playback and hide on pause
-After you select a player and turn on the overlay, AirLyrics uses Android MediaSession to automatically detect the current track and playback state. When tracks change, the overlay updates if matching lyrics are available. With auto-hide enabled, the overlay hides on pause and returns when playback resumes.
+• Grant Notification access in Settings → System. Grant Overlay to show lyrics over other apps.
+• Search for synced lyrics, import LRC or TTML files and adjust timing. Save your preferred font, colors and position.
+• Choose English, Japanese, Simplified Chinese, Traditional Chinese or Spanish.
 
-Word-by-word highlighting and adjustable effects
-When lyrics include word timings, each word lights up as it’s sung. Rotate the window, import fonts, and preview colors, glow, and animations in real time. Save your favorite styles as presets.
+Bluetooth lyrics
+When the official Apple Music app plays locally, the receiver’s title field can show one lyric line at a time. Bluetooth lyrics are on by default for all audio devices. Android 12 or later requires Nearby devices access. Use the blocklist or allowlist in Floating or Settings → System. Connecting a disallowed audio device stops lyrics for all receivers. Lyrics may also appear on the lock screen. Physical Bluetooth receivers and Tesla vehicles remain untested.
 
-Search, preview, and import
-Search for lyrics by song title, artist, or album, and preview results before applying them. You can also import local lyrics in LRC or TTML format.
+Discord activity
+Sharing is off by default. Authorize Discord on LRCHub and enable activity sharing in Discord. On your LRCHub page you can combine the title, artist, album and current lyric line in the display name, heading and two subheadings.
 
-Edit lyrics and fine-tune timing
-Edit the full text of saved lyrics, adjust timing line by line, or fine-tune the timing of individual words. You can also save an overall timing offset for each song.
+When sharing is on, DynamicLyrics sends track details, playback position and state, one lyric line and cover art to LRCHub. Lyrics marked as non-exportable are omitted. Anyone with the public artwork URL can view it for up to 24 hours.
 
-Privacy
-AirLyrics does not collect usage analytics. Playback information is detected on your device. Online searches send the track details needed for the query directly to the selected lyrics service.
+Bluetooth and Discord work with the floating window hidden. Turn off Enable system in Media to stop lyric sync and external playback sharing.
+
+Supports ARM64 devices on Android 8.0 or later. DynamicLyrics can be installed alongside AirLyrics. The GitHub release checks for updates once a day when you open the app. Tap Update to download the APK.

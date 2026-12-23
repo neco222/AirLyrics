@@ -19,8 +19,10 @@ jobs:
     name: Android lint, tests, and localization
     runs-on: ubuntu-latest
     env:
-      UPDATER_TEST_CLASS: com.andsi.airlyrics.app.MainActivityAuxiliaryRecreationTest
+      UPDATER_TEST_CLASS: jp.neco222.dynamiclyrics.app.MainActivityAuxiliaryRecreationTest
       UPDATER_TEST_METHOD: narrowChineseUpdaterChecksDownloadsAndInstalls
+      UPDATER_NOTICE_CLASS: jp.neco222.dynamiclyrics.app.update.AppUpdateNoticeTest
+      UPDATER_NOTICE_METHOD: recreationDuringCheckShowsLatestPageOnceAndOnlyDownloadsOnTap
 
     steps:
       - name: Checkout
@@ -68,7 +70,7 @@ jobs:
 
       - name: Run JVM unit tests
         id: unit-tests
-        run: ./gradlew :app:testDebugUnitTest -Pairlyrics.skipRustBuild=true --stacktrace
+        run: ./gradlew :app:testDebugUnitTest -Pdynamiclyrics.skipRustBuild=true --stacktrace
 
       - name: Test localization checker
         run: python3 -B -m unittest discover -s scripts/localization -p 'test_*.py'
@@ -92,6 +94,7 @@ jobs:
           python3 -B scripts/test_reports/summary.py app/build/test-results/testDebugUnitTest
           --strict
           --allow-skipped-test "$UPDATER_TEST_CLASS#$UPDATER_TEST_METHOD"
+          --allow-skipped-test "$UPDATER_NOTICE_CLASS#$UPDATER_NOTICE_METHOD"
           --require-test "$UPDATER_TEST_CLASS#versionEntryShowsOneReleaseAndRestoresSelection"
           --require-test "$UPDATER_TEST_CLASS#spanishStatusFitsOnANarrowScreen"
 
@@ -105,18 +108,21 @@ jobs:
             app/build/test-results/testDebugUnitTest/
           if-no-files-found: ignore
 
-      - name: Run updater-enabled JVM test
+      - name: Run updater-enabled JVM tests
         id: updater-test
         run: >-
-          ./gradlew :app:testDebugUnitTest -Pairlyrics.skipRustBuild=true
-          -Pairlyrics.enableAppUpdateInstaller=true
-          --tests "$UPDATER_TEST_CLASS.$UPDATER_TEST_METHOD" --stacktrace
+          ./gradlew :app:testDebugUnitTest -Pdynamiclyrics.skipRustBuild=true
+          -Pdynamiclyrics.enableAppUpdateInstaller=true
+          --tests "$UPDATER_TEST_CLASS.$UPDATER_TEST_METHOD"
+          --tests "$UPDATER_NOTICE_CLASS.$UPDATER_NOTICE_METHOD" --stacktrace
 
-      - name: Summarize updater-enabled JVM result
+      - name: Summarize updater-enabled JVM results
         if: ${{ always() && (steps.updater-test.outcome == 'success' || steps.updater-test.outcome == 'failure') }}
         run: >-
           python3 -B scripts/test_reports/summary.py app/build/test-results/testDebugUnitTest-updater-enabled
-          --strict --min-tests 1 --require-test "$UPDATER_TEST_CLASS#$UPDATER_TEST_METHOD"
+          --strict --min-tests 2
+          --require-test "$UPDATER_TEST_CLASS#$UPDATER_TEST_METHOD"
+          --require-test "$UPDATER_NOTICE_CLASS#$UPDATER_NOTICE_METHOD"
 
       - name: Upload updater-enabled JVM test reports
         if: always()
@@ -155,12 +161,12 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: Build debug APK
-        run: ./gradlew :app:assembleDebug -Pairlyrics.skipRustBuild=true --stacktrace
+        run: ./gradlew :app:assembleDebug -Pdynamiclyrics.skipRustBuild=true --stacktrace
 
       - name: Upload debug APK
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: airlyrics-debug-apk
+          name: dynamiclyrics-debug-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: ignore

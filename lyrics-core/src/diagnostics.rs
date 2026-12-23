@@ -2,7 +2,7 @@ use std::fmt;
 use std::time::Instant;
 
 #[cfg(not(target_os = "android"))]
-pub(crate) const LOG_TAG: &str = "AirLyricsLyrics";
+pub(crate) const LOG_TAG: &str = "DynamicLyricsLyrics";
 
 pub(crate) struct LookupTrace {
     source: &'static str,
@@ -33,7 +33,7 @@ fn write_debug(message: &str) {
     use std::ffi::{c_char, c_int, CString};
 
     const ANDROID_LOG_DEBUG: c_int = 3;
-    const TAG: &[u8] = b"AirLyricsLyrics\0";
+    const TAG: &[u8] = b"DynamicLyricsLyrics\0";
 
     #[link(name = "log")]
     extern "C" {

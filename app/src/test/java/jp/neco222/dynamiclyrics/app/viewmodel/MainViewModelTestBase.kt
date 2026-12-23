@@ -1,0 +1,190 @@
+package jp.neco222.dynamiclyrics.app.viewmodel
+
+import android.net.Uri
+import androidx.lifecycle.SavedStateHandle
+import jp.neco222.dynamiclyrics.app.controller.FloatingFontImportOperation
+import jp.neco222.dynamiclyrics.app.controller.FloatingFontImportOutcome
+import jp.neco222.dynamiclyrics.app.controller.LyricsDocumentValidation
+import jp.neco222.dynamiclyrics.app.controller.LyricsImportAvailability
+import jp.neco222.dynamiclyrics.app.controller.LyricsImportOutcome
+import jp.neco222.dynamiclyrics.app.controller.LyricsOperations
+import jp.neco222.dynamiclyrics.core.model.SongIdentity
+import jp.neco222.dynamiclyrics.lyrics.storage.LyricsStorage
+import jp.neco222.dynamiclyrics.media.model.CurrentMediaInfo
+import jp.neco222.dynamiclyrics.testutil.MainDispatcherRule
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import org.junit.Rule
+
+@OptIn(ExperimentalCoroutinesApi::class)
+abstract class MainViewModelTestBase {
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule()
+
+    internal fun viewModel(
+        handle: SavedStateHandle = SavedStateHandle(),
+        lyrics: LyricsOperations = FakeLyricsOperations(),
+        foreground: ForegroundSnapshotReader = FakeForegroundSnapshotReader(),
+        fontImporter: FloatingFontImportOperation =
+            FakeFontImportOperation(FloatingFontImportOutcome.ReadFailed),
+        ioDispatcher: CoroutineDispatcher = mainDispatcherRule.dispatcher
+    ): MainViewModel {
+        return MainViewModel(
+            savedStateHandle = handle,
+            lyricsController = lyrics,
+            foregroundStateReader = foreground,
+            floatingFontImporter = fontImporter,
+            ioDispatcher = ioDispatcher
+        )
+    }
+
+    internal fun TestScope.recordEffects(viewModel: MainViewModel): MutableList<MainUiEffect> {
+        val effects = mutableListOf<MainUiEffect>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.uiEffects.collect(effects::add)
+        }
+        return effects
+    }
+
+    internal class FakeLyricsOperations : LyricsOperations {
+        var currentMedia: CurrentMediaInfo? = null
+        var documentValidation: LyricsDocumentValidation = LyricsDocumentValidation.Valid
+        var availability = LyricsImportAvailability(
+            plainImportEnabled = true,
+            wordByWordImportEnabled = true
+        )
+        var currentDeleteResult: LyricsStorage.DeleteLocalLyricsItemResult = LyricsStorage.DeleteLocalLyricsItemResult.NotFound
+        var deleteAllResult = LyricsStorage.DeleteAllSavedLyricsResult.NOTHING_TO_DELETE
+        var lyricsDirectory = ""
+        var setDirectoryResult = LyricsStorage.DirectoryChangeResult.CHANGED
+        val importOutcomes = mutableListOf<LyricsImportOutcome>()
+        val availabilityRequests = mutableListOf<SongIdentity>()
+        val importRequests = mutableListOf<ImportRequest>()
+        val currentDeleteRequests = mutableListOf<Pair<CurrentMediaInfo, LyricsStorage.DeleteMode>>()
+        val directoryRequests = mutableListOf<Uri>()
+        var deleteAllRequests = 0
+
+        override fun validatePickedDocument(uri: Uri): LyricsDocumentValidation = documentValidation
+
+        override fun importAvailability(target: SongIdentity): LyricsImportAvailability {
+            availabilityRequests += target
+            return availability
+        }
+
+        override fun importLyricsForTarget(
+            uri: Uri,
+            target: SongIdentity,
+            overwrite: Boolean,
+            importAsWordByWord: Boolean
+        ): LyricsImportOutcome {
+            importRequests += ImportRequest(uri, target, overwrite, importAsWordByWord)
+            return if (importOutcomes.isEmpty()) {
+                LyricsImportOutcome.Finished(
+                    LyricsStorage.ImportLyricsResult.Saved,
+                    importAsWordByWord
+                )
+            } else {
+                importOutcomes.removeAt(0)
+            }
+        }
+
+        override fun deleteLyricsForCurrentMedia(
+            media: CurrentMediaInfo,
+            mode: LyricsStorage.DeleteMode
+        ): LyricsStorage.DeleteLocalLyricsItemResult {
+            currentDeleteRequests += media to mode
+            return currentDeleteResult
+        }
+
+        override fun deleteAllSavedLyrics(): LyricsStorage.DeleteAllSavedLyricsResult {
+            deleteAllRequests += 1
+            return deleteAllResult
+        }
+
+        override fun getCurrentMediaInfo(): CurrentMediaInfo? = currentMedia
+
+        override fun lyricsDirectoryPath(): String = lyricsDirectory
+
+        override fun setLyricsDirectory(uri: Uri, checkActive: () -> Unit): LyricsStorage.DirectoryChangeResult {
+            directoryRequests += uri
+            return setDirectoryResult
+        }
+    }
+
+    internal class FakeForegroundSnapshotReader : ForegroundSnapshotReader {
+        var snapshot = ForegroundUiSnapshot()
+        var readCount = 0
+
+        override fun read(): ForegroundUiSnapshot {
+            readCount += 1
+            return snapshot
+        }
+    }
+
+    internal class FakeFontImportOperation(
+        var outcome: FloatingFontImportOutcome
+    ) : FloatingFontImportOperation {
+        val requests = mutableListOf<Uri>()
+
+        override fun import(uri: Uri): FloatingFontImportOutcome {
+            requests += uri
+            return outcome
+        }
+    }
+
+    internal data class ImportRequest(
+        val uri: Uri,
+        val target: SongIdentity,
+        val overwrite: Boolean,
+        val wordByWord: Boolean
+    )
+
+    internal data class ImportResultCase(
+        val result: LyricsStorage.ImportLyricsResult,
+        val wordByWord: Boolean = false,
+        val expected: MainUiEffect
+    )
+
+    internal data class DeleteCase(
+        val deleted: Boolean,
+        val mode: LyricsStorage.DeleteMode,
+        val messageRes: Int
+    )
+
+    internal data class FloatingFontCase(
+        val outcome: FloatingFontImportOutcome,
+        val expected: MainUiEffect,
+        val incrementsRevision: Boolean = false
+    )
+
+    internal fun media(song: SongIdentity): CurrentMediaInfo {
+        return CurrentMediaInfo(
+            sourcePackage = "player.app",
+            title = song.title,
+            artist = song.artist,
+            album = song.album,
+            durationMs = song.durationMs,
+            isPlaying = true,
+            positionMs = 1_000L
+        )
+    }
+
+    internal fun rollbackFailure(): LyricsStorage.ImportLyricsResult.RollbackFailed {
+        return LyricsStorage.ImportLyricsResult.RollbackFailed(
+            originalFailureStep = LyricsStorage.WordByWordImportFailureStep.INDEX_WRITE,
+            originalFailureCause =
+                LyricsStorage.WordByWordImportFailureCause.IO_OPERATION_RETURNED_FALSE,
+            failedRollbackSteps = listOf(
+                LyricsStorage.WordByWordRollbackFailureStep.RESTORE_INDEX
+            )
+        )
+    }
+
+    internal val songA = SongIdentity("Song A", "Artist A", "Album A", 180_000L)
+    internal val songB = SongIdentity("Song B", "Artist B", "Album B", 240_000L)
+    internal val uriA: Uri = Uri.parse("content://lyrics/a.lrc")
+    internal val uriB: Uri = Uri.parse("content://lyrics/b.lrc")
+}

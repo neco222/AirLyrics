@@ -3,8 +3,8 @@
 
     <application>
         <provider
-            android:name="com.andsi.airlyrics.lyrics.storage.TestDocumentsProvider"
-            android:authorities="com.andsi.airlyrics.test.documents"
+            android:name="jp.neco222.dynamiclyrics.lyrics.storage.TestDocumentsProvider"
+            android:authorities="jp.neco222.dynamiclyrics.test.documents"
             android:exported="true"
             android:grantUriPermissions="true"
             android:permission="android.permission.MANAGE_DOCUMENTS">
@@ -16,8 +16,8 @@
         </provider>
 
         <provider
-            android:name="com.andsi.airlyrics.lyrics.storage.TestDocumentsControlProvider"
-            android:authorities="com.andsi.airlyrics.test.documents.control"
+            android:name="jp.neco222.dynamiclyrics.lyrics.storage.TestDocumentsControlProvider"
+            android:authorities="jp.neco222.dynamiclyrics.test.documents.control"
             android:exported="true" />
     </application>
 

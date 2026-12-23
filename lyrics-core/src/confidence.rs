@@ -46,13 +46,13 @@ impl Thresholds {
                 .unwrap_or(fallback)
         };
         Self {
-            accept_total: read("AIRLYRICS_ACCEPT_TOTAL", base.accept_total),
-            accept_title: read("AIRLYRICS_ACCEPT_TITLE", base.accept_title),
-            review_total: read("AIRLYRICS_REVIEW_TOTAL", base.review_total),
-            review_title: read("AIRLYRICS_REVIEW_TITLE", base.review_title),
-            strong_artist: read("AIRLYRICS_STRONG_ARTIST", base.strong_artist),
-            album_match: read("AIRLYRICS_ALBUM_MATCH", base.album_match),
-            duration_tolerance_ms: std::env::var("AIRLYRICS_DURATION_TOLERANCE_MS")
+            accept_total: read("DYNAMICLYRICS_ACCEPT_TOTAL", base.accept_total),
+            accept_title: read("DYNAMICLYRICS_ACCEPT_TITLE", base.accept_title),
+            review_total: read("DYNAMICLYRICS_REVIEW_TOTAL", base.review_total),
+            review_title: read("DYNAMICLYRICS_REVIEW_TITLE", base.review_title),
+            strong_artist: read("DYNAMICLYRICS_STRONG_ARTIST", base.strong_artist),
+            album_match: read("DYNAMICLYRICS_ALBUM_MATCH", base.album_match),
+            duration_tolerance_ms: std::env::var("DYNAMICLYRICS_DURATION_TOLERANCE_MS")
                 .ok()
                 .and_then(|value| value.trim().parse::<u64>().ok())
                 .unwrap_or(base.duration_tolerance_ms),
@@ -142,7 +142,7 @@ pub(crate) fn evaluate_with(
 }
 
 pub(crate) fn review_is_usable() -> bool {
-    std::env::var("AIRLYRICS_ALLOW_REVIEW_MATCH")
+    std::env::var("DYNAMICLYRICS_ALLOW_REVIEW_MATCH")
         .map(|value| {
             let value = value.trim().to_ascii_lowercase();
             value == "1" || value == "true" || value == "yes"

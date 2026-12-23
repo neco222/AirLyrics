@@ -1,0 +1,39 @@
+package jp.neco222.dynamiclyrics.app.viewmodel
+
+import androidx.annotation.StringRes
+import jp.neco222.dynamiclyrics.core.model.SongIdentity
+import jp.neco222.dynamiclyrics.ui.model.ConfirmationAction
+
+internal sealed interface MainUiEffect {
+    data object RestoreOperationConfirmation : MainUiEffect
+    data object RequestOverlayPermission : MainUiEffect
+    data object RequestNotificationPermission : MainUiEffect
+    data object OpenNotificationListenerSettings : MainUiEffect
+    data object OpenUsageAccessSettings : MainUiEffect
+    data object SelectLyricsDirectory : MainUiEffect
+    data object SelectLyricsFile : MainUiEffect
+    data object SelectFloatingFontFile : MainUiEffect
+
+    data class RetryLyricsDeletion(val action: ConfirmationAction) : MainUiEffect
+
+    data class ShowMessage(
+        @param:StringRes val messageRes: Int,
+        val error: Boolean = false
+    ) : MainUiEffect
+
+    data class ShowImportFormatError(
+        val invalidLineNumbers: List<Int>,
+        val wordByWord: Boolean
+    ) : MainUiEffect
+
+    data class ShowLyricsImportChoices(
+        val target: SongIdentity,
+        val plainImportEnabled: Boolean,
+        val wordByWordImportEnabled: Boolean
+    ) : MainUiEffect
+
+    data class FloatingFontImported(
+        val displayName: String,
+        val fontId: String = "custom"
+    ) : MainUiEffect
+}

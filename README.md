@@ -1,221 +1,81 @@
-<!--suppress HtmlDeprecatedAttribute -->
-<div align="center">
+<p align="center">
+  <img src="docs/assets/dynamiclyrics.png" width="112" height="112" alt="">
+</p>
+<h1 align="center">DynamicLyrics</h1>
+<p align="center">いつもの音楽アプリで再生しながら、曲に合わせて歌詞を表示できる Android アプリです。</p>
+<p align="center">
+  <a href="https://github.com/neco222/DynamicLyrics/releases">ダウンロード</a> ·
+  <a href="PRIVACY.md">プライバシーポリシー</a> ·
+  <a href="https://github.com/neco222/DynamicLyrics/issues">不具合・要望</a> ·
+  <a href="README.zh-CN.md">简体中文</a>
+</p>
 
-<!--suppress CheckImageSize -->
-<img src="docs/assets/airlyrics-logo.png" width="120" alt="AirLyrics Logo" />
+<p align="center">
+  <img src="fastlane/metadata/android/ja-JP/images/phoneScreenshots/1.png" alt="メディア" width="23%">
+  <img src="fastlane/metadata/android/ja-JP/images/phoneScreenshots/2.png" alt="歌詞表示" width="23%">
+  <img src="fastlane/metadata/android/ja-JP/images/phoneScreenshots/3.png" alt="設定" width="23%">
+  <img src="fastlane/metadata/android/ja-JP/images/phoneScreenshots/4.png" alt="アプリ情報" width="23%">
+</p>
 
-# AirLyrics
+画面例の楽曲・歌詞・ジャケットは動作確認用のサンプルです。
 
-A lightweight floating lyrics app for Android. Displays synced lyrics for the song currently
-playing, with a customizable overlay and support for importing local lyrics.
+## インストール
 
-[English](README.md) · [简体中文](README.zh-CN.md)
+**Android 8.0 以上の ARM64 端末**で [DynamicLyrics-v1.0.0-arm64-v8a.apk](https://github.com/neco222/DynamicLyrics/releases/download/v1.0.0/DynamicLyrics-v1.0.0-arm64-v8a.apk) をダウンロードし、Android の案内に従ってインストールします。日本語に切り替えるには **Settings → System → Language → 日本語** を選びます。
 
-<br />
+配布版は、アプリを開いたときや前面に戻したときに、端末の日付で 1 日 1 回 GitHub の更新情報を確認します。新版の案内で **更新** を押すとダウンロードが始まります。完了後に **インストール** を押し、Android で確認してください。**設定 → アプリ情報** のバージョン番号から手動でも確認できます。
 
-[Download](https://github.com/AirLyrics/AirLyrics/releases) · [Docs](docs/README.md) ·
-[Privacy Policy](PRIVACY.md) · [Feedback](https://github.com/AirLyrics/AirLyrics/issues)
+## 歌詞を表示する
 
-<br />
+1. **設定 → システム → 通知へのアクセス** を許可します。
+2. 音楽アプリで曲を再生します。DynamicLyrics が再生中のアプリを自動で認識し、**メディア** にジャケット、再生位置、現在の歌詞と前後の行を表示します。
+3. 他のアプリに歌詞を重ねるには **設定 → システム → 他のアプリの上に表示** を許可します。フローティング歌詞は初期設定でオンです。画面の左上に左揃えで表示され、**歌詞表示** で位置や文字の大きさ、色を調整できます。
 
-![Platform](https://img.shields.io/badge/platform-Android-brightgreen?style=flat-square)
-![Kotlin](https://img.shields.io/badge/Kotlin-Android-blueviolet?style=flat-square)
-![Rust](https://img.shields.io/badge/Rust-lyrics--core-orange?style=flat-square)
-[![Release](https://img.shields.io/github/v/release/AirLyrics/AirLyrics?style=flat-square)](https://github.com/AirLyrics/AirLyrics/releases)
+**メディア → システムを有効にする** は初期設定でオンです。オフにすると、個別の設定を残したまま曲の認識、歌詞の同期、Bluetooth と Discord への送信が止まります。**フローティング歌詞を非表示にしても、Bluetooth と Discord は使えます。**
 
-</div>
+### 歌詞の取得元を選ぶ
 
----
+**設定 → 歌詞** で取得元と検索順を選べます。手元の LRC や TTML を読み込み、曲に合わせてタイミングを調整することもできます。
 
-## Project Status
+Apple Music から歌詞を取得する場合は、有効なサブスクリプションが必要です。**設定 → 歌詞 → Apple Music アカウント** でサインインし、取得元に Apple Music を選びます。曲や地域によっては歌詞がありません。別の取得元や手元の歌詞を使う場合、DynamicLyrics 内でのサインインは不要です。
 
-AirLyrics is ready for everyday use and is still being maintained and improved. (Updates may be a bit slow, but I am still maintaining it!)
+別のバージョンの歌詞が出たら、**設定 → 歌詞 → 現在の曲の歌詞 → 歌詞を検索** で目的の歌詞を開き、**再生中の曲に適用** を押します。
 
-Compatibility may vary depending on the Android version, device manufacturer, and music app.
-If something isn't working right or there's something you'd like me to add, open an
-[issue](https://github.com/AirLyrics/AirLyrics/issues) and let me know. A lot of AirLyrics features started with suggestions from users.
+## Bluetooth 機器の曲名欄に歌詞を表示する
 
----
+対象は、この端末の**純正 Apple Music アプリ**で再生している曲です。再生は Apple Music に任せたまま、取得元を問わず同期歌詞を 1 行ずつ表示できます。
 
-## Quick Start
+「Bluetoothに歌詞を表示」は初期設定でオンです。**すべての機器が対象になります。** 表示先は **歌詞表示** または **設定 → システム** から変更できます。Android 12 以上では **付近のデバイス** を許可してください。
 
-1. Install AirLyrics (Android 8.0 or later required).
-2. In **Settings > System**, enable **Notification access** and **Overlay**.
-3. Play some music, then manually select the corresponding player on the **Media** page.
-4. Open the **Floating** page and tap **Show** in the bottom bar.
-
-Release builds can check for and install GitHub updates in **Settings > About**.
-
-For more settings and help with common problems, see the [User Guide](docs/USER_GUIDE.md).
-
----
-
-## Features
-
-- **Floating lyrics**: Uses the system’s MediaSession to detect the selected player’s track and playback state. Lyrics update when the track changes and can hide automatically on pause.
-- **Word-by-word highlighting and appearance**: Highlight words as they’re sung. Rotate the window, import fonts, save swatches, and preview effects before saving a custom preset.
-- **Search and import**: Search by title, artist, or album and preview results before applying them, or import local lyrics in LRC or TTML format.
-- **Editing and timing**: Edit an entire song’s lyrics, adjust timing line by line or word by word, and save an overall timing offset for each song.
-
----
-
-## Screenshots
-
-<!--suppress HtmlDeprecatedAttribute -->
-<div align="center">
-
-<table>
-  <tr>
-    <!--suppress HtmlDeprecatedAttribute -->
-    <td align="center">
-      <!--suppress CheckImageSize -->
-      <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="240" alt="Current track and available media players" />
-      <br />
-      <sub>Media</sub>
-    </td>
-    <!--suppress HtmlDeprecatedAttribute -->
-    <td align="center">
-      <!--suppress CheckImageSize -->
-      <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="240" alt="Lyrics search form with the Spicy Lyrics source selected" />
-      <br />
-      <sub>Spicy Lyrics search</sub>
-    </td>
-    <!--suppress HtmlDeprecatedAttribute -->
-    <td align="center">
-      <!--suppress CheckImageSize -->
-      <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="240" alt="Recently saved lyrics with source and format details" />
-      <br />
-      <sub>Recent local lyrics</sub>
-    </td>
-  </tr>
-  <tr>
-    <!--suppress HtmlDeprecatedAttribute -->
-    <td align="center">
-      <!--suppress CheckImageSize -->
-      <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="240" alt="Lyrics editor showing timestamped lines in Edit all mode" />
-      <br />
-      <sub>Lyrics editor</sub>
-    </td>
-    <!--suppress HtmlDeprecatedAttribute -->
-    <td align="center">
-      <!--suppress CheckImageSize -->
-      <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" width="240" alt="Floating lyrics appearance settings" />
-      <br />
-      <sub>Overlay appearance</sub>
-    </td>
-    <!--suppress HtmlDeprecatedAttribute -->
-    <td align="center">
-      <!--suppress CheckImageSize -->
-      <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" width="240" alt="Overlay animation settings with the auto-hide panel open" />
-      <br />
-      <sub>Animation and auto-hide</sub>
-    </td>
-  </tr>
-  <tr>
-    <!--suppress HtmlDeprecatedAttribute -->
-    <td align="center" colspan="3">
-      <!--suppress CheckImageSize -->
-      <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/7.png" width="240" alt="Floating lyrics text color picker with preset swatches" />
-      <br />
-      <sub>Text color</sub>
-    </td>
-  </tr>
-</table>
-
-</div>
-
----
-
-## Permissions
-
-AirLyrics uses the following permissions and system features:
-
-| Permission / System Feature | Purpose |
+| 設定 | 表示する機器 |
 | --- | --- |
-| Display over other apps | Show the floating lyrics window |
-| Notification access | Read information about the media currently playing |
-| Notifications | Show the foreground service notification and control buttons |
-| Usage access | Check whether selected apps are visible to control when the lyrics overlay appears (optional, Android 10+) |
-| Network access | Search for lyrics online and check for app updates in GitHub builds |
-| File picker | Import local lyrics and choose a folder for saving lyrics |
-| Install unknown apps | Install a GitHub update with Android confirmation |
+| ブラックリスト（初期設定） | チェックした機器を除外します。初めは何も選ばれていません。 |
+| ホワイトリスト | チェックした機器だけに表示します。未選択ならどの機器にも表示しません。 |
 
-For details about permissions, data storage, and online searches, see the
-[Privacy Policy](PRIVACY.md).
+対象外の Bluetooth オーディオ機器が 1 台でも接続されていると、すべての機器への歌詞表示が止まります。
 
----
+曲名欄に現在の歌詞、アーティスト欄に「曲名・アーティスト名」を表示します。最初の行の前や同期歌詞がないときは曲名欄が空になり、一時停止中はその位置の歌詞を保ちます。再生、一時停止、曲送り、曲戻しの操作は Apple Music に転送します。
 
-## Documentation
+Android の仕組み上、ロック画面やスマートウォッチにも歌詞が出ることがあります。曲名の更新やジャケット表示は端末と受信機に依存します。Android 15 のエミュレーター、テスト用プレーヤー、仮想 Bluetooth 受信機で歌詞・ジャケット・再生操作を確認しました。**純正 Apple Music とテスラ実車を組み合わせた動作は未検証です。**
 
-| Document | Contents |
-| --- | --- |
-| [Documentation Home](docs/README.md) | English documentation index |
-| [Privacy Policy](PRIVACY.md) | Permissions, data storage, and online searches |
-| [User Guide](docs/USER_GUIDE.md) | Usage instructions and common problems |
-| [Lyrics Formats](docs/LYRICS_FORMAT.md) | Importing local LRC, TTML, and TXT files |
-| [Contributing Guide](docs/CONTRIBUTING.md) | Feedback, localization credits, and maintenance checks |
-| [Project Architecture](docs/ARCHITECTURE.md) | Modules and how the app runs |
+## Discord に再生中の曲を表示する
 
----
+**初期設定はオフです。** [LRCHub](https://lrchub.coreone.work) を通じて Discord のアクティビティに表示します。
 
-## Building from Source
+1. **設定 → Discord** から [LRCHub のマイページ](https://lrchub.coreone.work/mypage) を開き、**Discordに連携する** で追加認可を済ませます。Discord 側でもアクティビティ共有をオンにします。
+2. LRCHub の **復活の呪文** を入力し、**保存** を押します。端末内に暗号化して保存し、接続を確認します。保存だけでは共有は始まりません。
+3. 送信内容を確認し、**Discordで共有** をオンにします。呪文を変更・削除するには、先に共有をオフにしてください。
 
-### Requirements
+マイページでは **表示名・見出し・小見出し1・小見出し2** の各欄に、`{title}`（曲名）、`{artist}`（アーティスト）、`{album}`（アルバム）、`{lyrics}`（現在の歌詞 1 行）を自由に組み合わせて表示できます。
 
-- JDK 17
-- Android SDK
-- Android NDK `26.3.11579264`
-- Rust stable (installed through `rustup`)
-- `cargo-ndk`
-- Rust Android targets:
-  - The default `arm64-v8a` build requires `aarch64-linux-android`.
-  - Building with `-Pairlyrics.buildX86_64=true` also requires `x86_64-linux-android`.
+共有中は曲情報、再生状態と位置、歌詞 1 行、ジャケットを LRCHub に送ります。Spicy Lyrics など書き出しが制限された歌詞は送りません。**ジャケットは公開 URL を知る人なら誰でも最長 24 時間閲覧できます。** 復活の呪文やアカウント情報を公開しないでください。詳しくは[プライバシーポリシー](PRIVACY.md)をご確認ください。
 
-Android Studio is recommended for installing and configuring the Android SDK and NDK.
-For test and lint commands, see [Maintenance checks](docs/CONTRIBUTING.md#maintenance-checks).
+## AirLyrics からの移行
 
-### Clone the Repository
+DynamicLyrics のアプリ ID は `jp.neco222.dynamiclyrics` です。AirLyrics（`com.andsi.airlyrics`）とは別のアプリで、併用できます。設定や保存済みの歌詞は自動では移行されません。AirLyrics で書き出した ZIP を展開し、曲ごとに歌詞を読み込めます。保存済みの曲には[一括置換](docs/USER_GUIDE.md#manage-saved-lyrics-in-batches)も使えます。
 
-```bash
-git clone https://github.com/AirLyrics/AirLyrics.git
-cd AirLyrics
-```
+## 資料とライセンス
 
-### Build a Debug APK
+[使い方とトラブル対処（英語）](docs/USER_GUIDE.md) · [歌詞ファイルの形式（英語）](docs/LYRICS_FORMAT.md) · [ビルドと開発（英語）](docs/CONTRIBUTING.md)
 
-```bash
-./gradlew assembleDebug
-```
-
-Once the build finishes, the APK will be in:
-
-```txt
-app/build/outputs/apk/debug/
-```
-
----
-
-## Feedback and Contributions
-
-Bug reports and suggestions are welcome on
-[GitHub Issues](https://github.com/AirLyrics/AirLyrics/issues).
-When reporting a bug, please include your device model, Android version, music app, and steps to
-reproduce the problem if possible.
-Screenshots or a short video are helpful too.
-
-For translation or documentation feedback, see the [Contributing Guide](docs/CONTRIBUTING.md).
-
-Thanks so much to everyone who has shared feedback or contributed.
-
----
-
-## Acknowledgments
-
-- [waylyrics](https://github.com/waylyrics/waylyrics)
-- [Lyrics-Helper](https://github.com/ChouChiu/Lyrics-Helper): cloud QRC decryption (Apache-2.0; [notice](app/src/main/assets/third_party/lyrics-helper/NOTICE)).
-
----
-
-## License
-
-This project is licensed under the [MIT License](LICENSE).
+DynamicLyrics は AndSi-327 氏と貢献者の皆さんによる [AirLyrics](https://github.com/AirLyrics/AirLyrics) をもとにした独立版です。[MIT ライセンス](LICENSE) を継承しています。[waylyrics](https://github.com/waylyrics/waylyrics) と [Lyrics-Helper](https://github.com/ChouChiu/Lyrics-Helper) にも感謝します。各ライブラリ、辞書、フォントの利用条件は[第三者ライセンス](app/src/main/assets/third_party/)と[著作権表示](app/src/main/assets/third_party/lyrics-helper/NOTICE)をご覧ください。

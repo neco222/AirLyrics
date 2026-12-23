@@ -5,8 +5,8 @@ Usage:
   apple_lyrics_fetch.py "Song title" "Artist" --out OUTPUT
     --index-js SCRIPT --media-token-file TOKEN_FILE [--storefronts tr,cn,jp,us]
 
-File paths can also be set with AIRLYRICS_APPLE_INDEX_JS and
-AIRLYRICS_APPLE_MEDIA_TOKEN_FILE. Keep credential files and fetched output
+File paths can also be set with DYNAMICLYRICS_APPLE_INDEX_JS and
+DYNAMICLYRICS_APPLE_MEDIA_TOKEN_FILE. Keep credential files and fetched output
 under scripts/.local/ (ignored by Git). Credentials are never printed.
 """
 from __future__ import annotations
@@ -78,17 +78,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", required=True)
     parser.add_argument("--storefronts", default="tr,cn,jp,us,hk,tw")
     parser.add_argument("--index-js", type=pathlib.Path,
-                        default=os.environ.get("AIRLYRICS_APPLE_INDEX_JS") or None,
-                        help="Apple Music script file; or set AIRLYRICS_APPLE_INDEX_JS")
+                        default=os.environ.get("DYNAMICLYRICS_APPLE_INDEX_JS") or None,
+                        help="Apple Music script file; or set DYNAMICLYRICS_APPLE_INDEX_JS")
     parser.add_argument("--media-token-file", type=pathlib.Path,
-                        default=os.environ.get("AIRLYRICS_APPLE_MEDIA_TOKEN_FILE") or None,
-                        help="Media user token file; or set AIRLYRICS_APPLE_MEDIA_TOKEN_FILE")
+                        default=os.environ.get("DYNAMICLYRICS_APPLE_MEDIA_TOKEN_FILE") or None,
+                        help="Media user token file; or set DYNAMICLYRICS_APPLE_MEDIA_TOKEN_FILE")
     args = parser.parse_args(argv)
 
     if args.index_js is None:
-        parser.error("Set --index-js or AIRLYRICS_APPLE_INDEX_JS")
+        parser.error("Set --index-js or DYNAMICLYRICS_APPLE_INDEX_JS")
     if args.media_token_file is None:
-        parser.error("Set --media-token-file or AIRLYRICS_APPLE_MEDIA_TOKEN_FILE")
+        parser.error("Set --media-token-file or DYNAMICLYRICS_APPLE_MEDIA_TOKEN_FILE")
     try:
         token = developer_token(args.index_js)
         media = args.media_token_file.expanduser().read_text(encoding="utf-8").strip()

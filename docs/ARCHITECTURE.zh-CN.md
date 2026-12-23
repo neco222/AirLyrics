@@ -2,7 +2,7 @@
 
 [English](ARCHITECTURE.md) · [简体中文](ARCHITECTURE.zh-CN.md)
 
-Android 应用以 Kotlin 编写，通过 JNI 调用 Rust 核心查询、解析和匹配歌词。 [Rust 核心](../lyrics-core/)
+Android 应用（`jp.neco222.dynamiclyrics`）以 Kotlin 编写，通过 JNI 调用 [Rust 核心](../lyrics-core/)（`dynamiclyrics_lyrics`）查询、解析和匹配歌词。
 
 Android 模块的构建和检查命令见[贡献指南](CONTRIBUTING.zh-CN.md#提交-pr-前)。
 
@@ -24,13 +24,22 @@ Android 模块的构建和检查命令见[贡献指南](CONTRIBUTING.zh-CN.md#�
 音乐应用 → media → 主界面 / FloatingLyricsService
                         → LyricsRepository → 本地存储 / JNI → Rust 歌词源
                         → FloatingLyricsRenderer → 悬浮窗
+                        → BluetoothLyricsRelay → BluetoothLyricsSession → Android 媒体元数据
 ```
 
-主界面处理用户操作，悬浮服务跟随所选播放器更新歌词。AirLyrics 丢弃过期的媒体快照和查询结果，手动搜索进行时优先采用手动结果。
+主界面处理用户操作，悬浮服务跟随所选播放器更新歌词。DynamicLyrics 丢弃过期的媒体快照和查询结果，手动搜索进行时优先采用手动结果。
 
 导入、编辑或删除歌词后，`LyricsChangedBroadcast` 通知界面和悬浮服务刷新。跨组件使用的 action 和 extra 由专用广播或命令对象定义。
 
-`app/update/` 查询带有 `v<version>` 标签的 GitHub 正式发布，验证对应的 `AirLyrics-v<version>.apk` 后交给 Android 安装器。「关于」页面通过 `AppUpdateUi` 获取版本信息及更新操作。
+### 蓝牙歌词
+
+悬浮服务管理 `BluetoothLyricsRelay`。它跟随官方 Apple Music 应用的本地播放状态，使用渲染器按歌词时间戳及偏移量确定的当前一行，支持任意已应用的歌词来源。启用媒体会话前，应用会确认只连接了一台正在播放的已选 A2DP 设备，排除其他正在本地播放的播放器，并核对无声 `AudioTrack` 的实际输出。Android 决定各屏幕显示哪个媒体会话，音乐仍由 Apple Music 播放。
+
+`BluetoothArtworkLoader` 使用当前播放器提供的位图或可读取的本地 URI，必要时使用当前曲目的显示图标，在内存中生成长边不超过 200 像素的缩略图。URI 读取失败且没有可用图标时，应用会在 1 秒后重试一次。切歌或更换输出设备时会清除缩略图并取消未完成的任务。
+
+### 应用更新
+
+`app/update/` 查询带有 `v<version>` 标签的 [DynamicLyrics 正式版](https://github.com/neco222/DynamicLyrics/releases)，验证对应的 `DynamicLyrics-v<version>-arm64-v8a.apk` 后交给 Android 安装器。“关于”页面通过 `AppUpdateUi` 获取版本信息及更新操作。
 
 ## 包边界
 
@@ -49,7 +58,8 @@ i18n.lyrics  -> lyrics.LyricsLookupErrorType, lyrics.LyricsLookupException, lyri
 media        -> core.model, core.prefs, i18n.LocalizedServiceContext
 ui           -> core.model, core.color, core.text, design, feedback.AirFeedback, i18n, apple
 floating     -> core, design, displayscope, feedback, i18n, i18n.lyrics, lyrics, media, settings
-app          -> core, design, displayscope, feedback, i18n, i18n.lyrics, lyrics, media, settings, floating, ui, apple
+discord      -> (none)
+app          -> discord, core, design, displayscope, feedback, i18n, i18n.lyrics, lyrics, media, settings, floating, ui, apple
 apple        -> (none)
 ```
 <!-- architecture-policy:end -->
@@ -63,20 +73,20 @@ apple        -> (none)
 - `MainActivity` 创建 `MainGraph`，由后者组装依赖并处理界面副作用。
   `MainViewModel` 管理界面状态，`SavedStateHandle` 保存可恢复的操作。
 - `LyricsStorage` 管理应用目录或通过 SAF 选择的目录中的歌词和索引。它串行写入，同时更新逐字歌词和生成的普通 LRC，并在写入失败时尝试回滚。
-- AirLyrics 分别记录悬浮窗的开启设置和实际可见状态。暂停、锁屏或显示范围规则可以隐藏已开启的悬浮窗。
+- DynamicLyrics 分别记录悬浮窗的开启设置和实际可见状态。暂停、锁屏或显示范围规则可以隐藏已开启的悬浮窗。
 - `settings/store/` 负责读写设置。界面文字使用 Android 字符串资源，较长的帮助和更新记录存放在 `assets/`。
 
 ## 歌词来源限制与匹配
 
 ### Spicy Lyrics
 
-Spicy Lyrics 支持逐行、逐字和纯文本歌词，需手动启用。歌词和编辑内容最多在应用内保留 30 天，从获取时起算。文件导出、分享和备份均排除这些歌词。AirLyrics 显示来源和贡献者署名，并遵守请求频率限制。 [Spicy API 使用条款](https://developers.spicylyrics.org/terms)
+Spicy Lyrics 支持逐行、逐字和纯文本歌词，需手动启用。歌词和编辑内容最多在应用内保留 30 天，从获取时起算。文件导出、分享和备份均排除这些歌词。DynamicLyrics 显示来源和贡献者署名，并遵守请求频率限制。 [Spicy API 使用条款](https://developers.spicylyrics.org/terms)
 
-要在构建中启用 Spicy Lyrics，在未跟踪的 `local.properties` 或用户 Gradle 配置中设置 `airlyrics.spicy.clientKey`，也可设置环境变量 `AIRLYRICS_SPICY_CLIENT_KEY`。构建只接受已启用客户端访问的 `sl_pk_` 公开密钥。实际密钥应留在仓库之外。
+要在构建中启用 Spicy Lyrics，在未跟踪的 `local.properties` 或用户 Gradle 配置中设置 `dynamiclyrics.spicy.clientKey`，也可设置环境变量 `DYNAMICLYRICS_SPICY_CLIENT_KEY`。构建只接受已启用客户端访问的 `sl_pk_` 公开密钥。实际密钥应留在仓库之外。
 
 ### 手动逐字歌词搜索
 
-网易云音乐、酷狗音乐和 QQ 音乐提供分页逐字歌词目录。AirLyrics 在用户点击应用时才写入所选歌词。 [目录协议](../lyrics-core/MANUAL_WORD_LYRICS.md)
+网易云音乐、酷狗音乐和 QQ 音乐提供分页逐字歌词目录。DynamicLyrics 在用户点击应用时才写入所选歌词。 [目录协议](../lyrics-core/MANUAL_WORD_LYRICS.md)
 
 ### 歌词匹配
 

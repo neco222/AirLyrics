@@ -43,11 +43,11 @@ Transport deadlines, cancellation, rate-limit cooldowns, endpoint parameter name
 
 Spicy Lyrics accepts the track ID from the selected Spotify media session or from a track link or
 ID entered manually. A direct lookup fetches that recording and verifies the response ID. If the
-title is missing, AirLyrics requests it through Spotify oEmbed and keeps the lyrics if that request
+title is missing, DynamicLyrics requests it through Spotify oEmbed and keeps the lyrics if that request
 fails. Results and previews show the title and ID. Word-timed previews keep their timestamps.
 
 LRCLIB and Spicy Lyrics keep plain text as a fallback while looking for timed lyrics. You can
-preview, save, and edit untimed results. The floating window requires timed lyrics.
+preview, save, and edit untimed results. The floating window and Bluetooth lyrics both require timed lyrics.
 
 ## Validation
 
@@ -86,7 +86,7 @@ ranks native metadata and IDs with the shared scorer and uses relaxed criteria. 
 candidates and returns up to 50 per source, subject to the provider's own limit.
 
 Fetch uses the selected ID. Musixmatch skips the commontrack and matcher fallbacks, LRCLIB checks
-the returned ID, and Spicy Lyrics checks the response's recording ID. AirLyrics persists lyrics only
+the returned ID, and Spicy Lyrics checks the response's recording ID. DynamicLyrics persists lyrics only
 when the user applies the selection. Spicy previews retain their access rules and expiry time.
 
 Apple uses `AppleLyricsNative.requestManualJson` with credentials passed separately from the request.

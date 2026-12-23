@@ -1,0 +1,246 @@
+package jp.neco222.dynamiclyrics.app
+
+import jp.neco222.dynamiclyrics.testutil.resetLyricsStorage
+import jp.neco222.dynamiclyrics.testutil.awaitUiCondition as awaitCondition
+import android.app.Activity
+import android.app.Dialog
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
+import androidx.test.core.app.ApplicationProvider
+import jp.neco222.dynamiclyrics.R
+import jp.neco222.dynamiclyrics.app.state.LyricsImportType
+import jp.neco222.dynamiclyrics.app.state.PendingLyricsImport
+import jp.neco222.dynamiclyrics.app.state.PendingLyricsOverwrite
+import jp.neco222.dynamiclyrics.core.model.SongIdentity
+import jp.neco222.dynamiclyrics.lyrics.storage.LyricsStorage
+import jp.neco222.dynamiclyrics.settings.store.AppSettingsStore
+import java.io.ByteArrayInputStream
+import java.io.File
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNotSame
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.android.controller.ActivityController
+import org.robolectric.shadows.ShadowContentResolver
+import org.robolectric.shadows.ShadowDialog
+import org.robolectric.shadows.ShadowLooper
+
+@RunWith(RobolectricTestRunner::class)
+class MainActivityLyricsOverwriteRecreationTest {
+    private lateinit var context: Context
+    private var activityController: ActivityController<MainActivity>? = null
+
+    @Before
+    fun setUp() {
+        context = ApplicationProvider.getApplicationContext()
+        resetLyricsStorage(context)
+        AppSettingsStore.setStatusPopupsMuted(context, false)
+        ShadowContentResolver.reset()
+        ShadowDialog.reset()
+    }
+
+    @After
+    fun tearDown() {
+        activityController?.close()
+        activityController = null
+        AppSettingsStore.setStatusPopupsMuted(context, false)
+        ShadowContentResolver.reset()
+        ShadowDialog.reset()
+        resetLyricsStorage(context)
+    }
+
+    @Test
+    fun overwriteConfirmation_activityRecreated_preservesOriginalRequestAndImportsExactlyOnce() {
+        saveExistingWordByWordLyrics(SONG_A)
+        val inputOpenCount = AtomicInteger()
+        registerLyricsInput(ORIGINAL_URI, inputOpenCount)
+        val controller = launchActivity()
+        val oldActivity = controller.get()
+
+        deliverPickerResult(
+            activity = oldActivity,
+            uri = ORIGINAL_URI,
+            target = SONG_A
+        )
+        awaitPendingOverwrite(oldActivity)
+
+        val oldDialog = requireOverwriteDialog(oldActivity)
+        val oldPositiveButton = requireDialogButton(oldDialog, oldActivity.getString(R.string.ui_overwrite))
+        assertEquals(0, inputOpenCount.get())
+
+        controller.recreate()
+        ShadowLooper.idleMainLooper()
+
+        val newActivity = controller.get()
+        val restoredDialog = requireOverwriteDialog(newActivity)
+        assertNotSame(oldDialog, restoredDialog)
+        assertEquals(
+            PendingLyricsOverwrite(
+                uri = ORIGINAL_URI,
+                target = SONG_A,
+                type = LyricsImportType.WORD_BY_WORD
+            ),
+            newActivity.graph.state.pendingLyricsOverwrite
+        )
+
+        oldPositiveButton.performClick()
+        assertEquals("The destroyed Activity must not submit its stale request", 0, inputOpenCount.get())
+
+        requireDialogButton(restoredDialog, newActivity.getString(R.string.ui_overwrite)).performClick()
+        awaitCondition("Timed out waiting for overwrite import") {
+            inputOpenCount.get() == 1 &&
+                newActivity.graph.state.pendingLyricsOverwrite == null &&
+                LyricsStorage.readLyricsText(
+                    context = newActivity,
+                    title = SONG_A.title,
+                    artist = SONG_A.artist,
+                    durationMs = SONG_A.durationMs
+                ) == "[00:10.00]new"
+        }
+
+        assertEquals(1, inputOpenCount.get())
+        assertNull(newActivity.graph.state.pendingLyricsOverwrite)
+        assertEquals(
+            "[00:10.00]new",
+            LyricsStorage.readLyricsText(
+                context = newActivity,
+                title = SONG_A.title,
+                artist = SONG_A.artist,
+                durationMs = SONG_A.durationMs
+            )
+        )
+        ShadowDialog.reset()
+        controller.recreate()
+        ShadowLooper.idleMainLooper()
+        awaitAppIo(controller.get())
+
+        assertNull(ShadowDialog.getLatestDialog())
+        assertNull(controller.get().graph.state.pendingLyricsOverwrite)
+        assertEquals(1, inputOpenCount.get())
+    }
+
+    private fun launchActivity(): ActivityController<MainActivity> {
+        return Robolectric.buildActivity(MainActivity::class.java)
+            .setup()
+            .also { activityController = it }
+    }
+
+    private fun deliverPickerResult(
+        activity: MainActivity,
+        uri: Uri,
+        target: SongIdentity
+    ) {
+        activity.graph.viewModel.setPendingLyricsImport(
+            PendingLyricsImport(target, LyricsImportType.WORD_BY_WORD)
+        )
+        activity.graph.launchers.selectLyricsFile()
+        val pickerRequest = shadowOf(activity).nextStartedActivityForResult
+        shadowOf(activity).receiveResult(
+            pickerRequest.intent,
+            Activity.RESULT_OK,
+            Intent()
+                .setData(uri)
+                .addFlags(
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                        Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
+                )
+        )
+        ShadowLooper.idleMainLooper()
+    }
+
+    private fun awaitAppIo(activity: MainActivity) {
+        val completed = CountDownLatch(1)
+        activity.graph.runOnAppIo { completed.countDown() }
+        assertTrue("Timed out waiting for app I/O", completed.await(5, TimeUnit.SECONDS))
+        ShadowLooper.idleMainLooper()
+    }
+
+    private fun requireOverwriteDialog(activity: MainActivity): Dialog {
+        awaitCondition("Expected overwrite confirmation dialog") {
+            ShadowDialog.getLatestDialog()?.isShowing == true
+        }
+        val dialog = ShadowDialog.getLatestDialog()
+        assertNotNull("Expected overwrite confirmation dialog", dialog)
+        assertTrue(dialog!!.isShowing)
+        val texts = dialog.window?.decorView?.descendantTexts().orEmpty()
+        assertTrue(texts.any { it.contains(SONG_A.title) && it.contains(SONG_A.artist) })
+        assertTrue(texts.contains(activity.getString(R.string.ui_overwrite_local_word_by_word_lyrics)))
+        return dialog
+    }
+
+    private fun requireDialogButton(dialog: Dialog, text: String): TextView {
+        val button = dialog.window?.decorView?.findTextView(text)
+        assertNotNull("Missing dialog button: $text", button)
+        return button!!
+    }
+
+    private fun awaitPendingOverwrite(activity: MainActivity) {
+        awaitCondition("Timed out waiting for overwrite request") {
+            activity.graph.state.pendingLyricsOverwrite != null
+        }
+    }
+
+    private fun registerLyricsInput(uri: Uri, openCount: AtomicInteger) {
+        shadowOf(context.contentResolver).registerInputStreamSupplier(uri) {
+            openCount.incrementAndGet()
+            ByteArrayInputStream("[00:10.00]<00:10.00>new".toByteArray())
+        }
+    }
+
+    private fun saveExistingWordByWordLyrics(song: SongIdentity) {
+        val uri = Uri.fromFile(
+            File(context.cacheDir, "existing-${song.title}.lrc").apply {
+                writeText("[00:10.00]<00:10.00>old")
+            }
+        )
+        assertTrue(
+            LyricsStorage.importWordByWordLyricsFromUriWithResult(
+                context = context,
+                uri = uri,
+                title = song.title,
+                artist = song.artist,
+                durationMs = song.durationMs,
+                album = song.album
+            ) is LyricsStorage.ImportLyricsResult.Saved
+        )
+    }
+
+    private fun View.descendantTexts(): List<String> {
+        val ownText = (this as? TextView)?.text?.toString()?.let(::listOf).orEmpty()
+        if (this !is ViewGroup) return ownText
+        return ownText + (0 until childCount).flatMap { getChildAt(it).descendantTexts() }
+    }
+
+    private fun View.findTextView(text: String): TextView? {
+        if (this is TextView && this.text.toString() == text) return this
+        if (this !is ViewGroup) return null
+        return (0 until childCount).firstNotNullOfOrNull { getChildAt(it).findTextView(text) }
+    }
+
+    private companion object {
+        val ORIGINAL_URI: Uri = Uri.parse("content://lyrics-recreation/original-song-a.lrc")
+
+        val SONG_A = SongIdentity(
+            title = "Original Song A",
+            artist = "Original Artist A",
+            album = "Original Album A",
+            durationMs = 185_000L
+        )
+
+    }
+}

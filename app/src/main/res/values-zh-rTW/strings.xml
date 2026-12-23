@@ -1,7 +1,7 @@
 <resources>
     <string name="ui_expand_text">展開文字</string>
     <string name="ui_collapse_text">收合文字</string>
-    <string name="app_name">AirLyrics</string>
+    <string name="app_name">DynamicLyrics</string>
     <string name="local_source_cache_provider">本機快取 · %1$s</string>
     <string name="lyrics_word_by_word_format_invalid_lines">格式錯誤：第 %1$s%2$s 行\n\n行時間 [00:12.34] · 字詞時間 &lt;00:12.34&gt;；翻譯行只需行時間</string>
     <string name="lyrics_lookup_failed">%1$s 搜尋失敗</string>
@@ -25,9 +25,9 @@
     <string name="provider_netease_compact">網易雲</string>
     <string name="ui_title_subtitle">%1$s\n%2$s</string>
     <string name="ui_about">關於</string>
-    <string name="ui_active_players">可選播放器</string>
+    <string name="ui_active_players">偵測到的播放器</string>
     <string name="ui_adjustment_mode">調整模式</string>
-    <string name="ui_airlyrics_floating_lyrics">AirLyrics 懸浮歌詞</string>
+    <string name="ui_dynamiclyrics_floating_lyrics">DynamicLyrics 懸浮歌詞</string>
     <string name="ui_alignment">對齊</string>
     <string name="ui_all_local_lyrics_removed">目前歌曲的本機歌詞已全部移除</string>
     <string name="ui_android_10_required">需要 Android 10+</string>
@@ -224,7 +224,7 @@
     <string name="ui_media_no_player">未偵測到播放器</string>
     <string name="ui_media_no_music">未偵測到音樂…至少現在</string>
     <string name="ui_media_enable_notif_access">前往開啟通知存取權</string>
-    <string name="ui_no_media_source_status">未選擇播放器</string>
+    <string name="ui_no_media_source_status">等待播放</string>
     <string name="ui_no_offset">無偏移</string>
     <string name="ui_no_plain_lrc_bound_to_song">尚無一般歌詞</string>
     <string name="ui_no_plain_lrc">尚無一般歌詞</string>
@@ -294,7 +294,7 @@
 
 逐字 TTML：
 &lt;p begin="00:15.600" end="00:18.000"&gt;&lt;span begin="00:15.600" end="00:18.000"&gt;歌詞&lt;/span&gt;&lt;/p&gt;</string>
-    <string name="ui_manage_lyrics_select_player_hint">播放歌曲，並在「媒體」中選擇目標播放器</string>
+    <string name="ui_manage_lyrics_select_player_hint">請在「媒體」中開啟系統並播放歌曲。</string>
     <string name="ui_playback_error">播放異常</string>
     <string name="ui_playing">播放中</string>
     <string name="ui_please_choose_a_plain_lrc_lyrics_file">請選擇 .lrc、.ttml 或 .txt 檔案</string>
@@ -303,7 +303,7 @@
     <string name="ui_importing_lyrics">正在匯入歌詞…</string>
     <string name="ui_lrc_file_too_large">請選擇小於 30 MB 的歌詞檔案</string>
     <string name="ui_loading">載入中…</string>
-    <string name="ui_please_play_and_select_a_song_first">請先播放歌曲並選擇播放器</string>
+    <string name="ui_please_play_and_select_a_song_first">請先開啟系統並播放歌曲。</string>
     <string name="ui_prev_current_next">上一句 + 目前句 + 下一句</string>
     <string name="ui_previous_current">上一句 + 目前句</string>
     <string name="ui_previous_lyric_preview">これは前の歌詞プレビューです</string>
@@ -414,10 +414,10 @@
     <string name="ui_overwrite_plain_lyrics_msg">將取代目前的一般歌詞</string>
     <string name="ui_status_popups_mute">隱藏狀態提示</string>
     <string name="ui_bluetooth_lyrics">藍牙歌詞</string>
-    <string name="ui_bluetooth_lyrics_hint">在「媒體」中選擇 Apple Music 並開啟懸浮歌詞。每次僅連接一台已選的音訊裝置。歌名欄顯示目前的歌詞，歌手欄顯示「歌名・歌手」。Android 也可能在鎖定畫面或其他裝置上顯示歌詞。</string>
+    <string name="ui_bluetooth_lyrics_hint">播放 Apple Music 時，歌名欄顯示歌詞，歌手欄顯示「歌名・歌手」。鎖定畫面或其他裝置也可能顯示歌詞。</string>
     <string name="ui_bluetooth_allow">允許存取已配對的裝置</string>
     <string name="ui_bluetooth_no_devices">請開啟藍牙並配對音訊裝置。</string>
-    <string name="ui_bluetooth_devices">選擇要接收歌詞的裝置</string>
+    <string name="ui_bluetooth_devices">已配對的裝置</string>
     <string name="ui_bluetooth_permission_denied">請在應用程式權限中允許存取附近的裝置。</string>
     <string name="ui_translation_only">僅翻譯</string>
     <string name="ui_unknown_artist">未知歌手</string>
@@ -632,4 +632,38 @@
     <string name="media_rule_help">歌名和歌手都正確嗎？直接關閉即可。</string>
     <string name="media_rule_alternatives">辨識有誤？選擇正確的歌名和歌手</string>
     <string name="media_rule_confirm">之後也用這個格式辨識 %1$s 的歌曲嗎？</string>
+
+    <string name="ui_media_auto_selection">啟用系統</string>
+    <string name="ui_media_detection_enabled_hint">已開啟 · 自動辨識正在播放音樂的應用程式並同步歌詞。</string>
+    <string name="ui_media_detection_disabled_hint">已關閉 · 已停止歌曲辨識、歌詞同步和對外傳送。</string>
+
+    <string name="ui_bluetooth_block_list">黑名單</string>
+    <string name="ui_bluetooth_allow_list">白名單</string>
+    <string name="ui_bluetooth_block_list_hint">預設允許所有裝置。只要連接了任一勾選的音訊裝置，就會停止向所有裝置傳送歌詞。</string>
+    <string name="ui_bluetooth_allow_list_hint">僅允許勾選的裝置。只要連接了任一未勾選的音訊裝置，就會停止向所有裝置傳送歌詞。</string>
+
+    <string name="ui_discord_title">Discord</string>
+    <string name="ui_discord_summary">透過 LRCHub 在 Discord 顯示正在播放的歌曲</string>
+    <string name="ui_discord_setup">在 LRCHub 個人頁面選擇「Discordに連携する」完成額外授權，並在 Discord 開啟活動分享。你也可以在個人頁面編輯顯示範本。</string>
+    <string name="ui_discord_my_page">開啟 LRCHub 個人頁面</string>
+    <string name="ui_discord_token">復活咒文（復活の呪文）</string>
+    <string name="ui_discord_token_saved">已儲存復活咒文</string>
+    <string name="ui_discord_token_locked">請先關閉分享，再更換或刪除已儲存的復活咒文。</string>
+    <string name="ui_discord_save_hint">儲存時會檢查與 LRCHub 的連線，分享仍保持關閉。</string>
+    <string name="ui_discord_remove_confirm">要刪除此裝置上儲存的復活咒文嗎？</string>
+    <string name="ui_discord_check">檢查連線</string>
+    <string name="ui_discord_disclosure">開啟分享後，DynamicLyrics 會將歌名、歌手、專輯、歌曲長度、播放進度、播放狀態、目前這一行歌詞和封面圖片傳送至 LRCHub。任何人都可以透過公開連結查看封面圖片，連結有效期限為 24 小時。</string>
+    <string name="ui_discord_enable">分享到 Discord</string>
+    <string name="ui_discord_independent">隱藏懸浮歌詞後仍可分享。</string>
+    <string name="ui_discord_system_wait">系統總開關已關閉，正在等候</string>
+    <string name="ui_discord_idle">已停止</string>
+    <string name="ui_discord_checking">正在檢查連線…</string>
+    <string name="ui_discord_ready">已連結，正在等候</string>
+    <string name="ui_discord_sending">已傳送，正在確認是否生效</string>
+    <string name="ui_discord_updated">已確認 Discord 活動更新</string>
+    <string name="ui_discord_authorization">請在 LRCHub 個人頁面完成 Discord 授權</string>
+    <string name="ui_discord_invalid">復活咒文無效</string>
+    <string name="ui_discord_connection_error">無法連線至 LRCHub</string>
+    <string name="ui_discord_storage_error">無法儲存或讀取復活咒文</string>
+    <string name="ui_discord_worker_error">無法更新 Discord 活動</string>
 </resources>

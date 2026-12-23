@@ -1,7 +1,7 @@
-import com.andsi.airlyrics.BuildConfig;
-import com.andsi.airlyrics.lyrics.*;
-import com.andsi.airlyrics.lyrics.providers.*;
-import com.andsi.airlyrics.lyrics.parser.*;
+import jp.neco222.dynamiclyrics.BuildConfig;
+import jp.neco222.dynamiclyrics.lyrics.*;
+import jp.neco222.dynamiclyrics.lyrics.providers.*;
+import jp.neco222.dynamiclyrics.lyrics.parser.*;
 import org.json.*;
 import java.nio.file.*;
 import java.time.Instant;
@@ -11,7 +11,7 @@ public class Benchmark {
     private static final java.lang.reflect.Method CREDIT_CHECK;
     static {
         try {
-            CREDIT_CHECK = Class.forName("com.andsi.airlyrics.lyrics.parser.LrcParserKt")
+            CREDIT_CHECK = Class.forName("jp.neco222.dynamiclyrics.lyrics.parser.LrcParserKt")
                 .getDeclaredMethod("looksLikeLyricsCreditLine", String.class);
             CREDIT_CHECK.setAccessible(true);
         } catch (ReflectiveOperationException e) { throw new ExceptionInInitializerError(e); }

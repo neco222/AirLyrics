@@ -15,7 +15,7 @@
     <application>
         <!--suppress AndroidDomInspection -->
         <receiver
-            android:name="com.andsi.airlyrics.app.update.AppUpdateInstallReceiver"
+            android:name="jp.neco222.dynamiclyrics.app.update.AppUpdateInstallReceiver"
             android:exported="false" />
     </application>
 

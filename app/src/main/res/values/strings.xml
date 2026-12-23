@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">AirLyrics</string>
+    <string name="app_name">DynamicLyrics</string>
     <string name="local_source_cache_provider">Cache · %1$s</string>
     <string name="lyrics_word_by_word_format_invalid_lines">Invalid lines: %1$s%2$s\n\nLine [00:12.34] · word &lt;00:12.34&gt;; translation lines need only [00:12.34]</string>
     <string name="lyrics_lookup_failed">%1$s search failed</string>
@@ -25,7 +25,7 @@
     <string name="ui_about">About</string>
     <string name="ui_active_players">Available players</string>
     <string name="ui_adjustment_mode">Adjustment mode</string>
-    <string name="ui_airlyrics_floating_lyrics">AirLyrics Floating Lyrics</string>
+    <string name="ui_dynamiclyrics_floating_lyrics">DynamicLyrics Floating Lyrics</string>
     <string name="ui_alignment">Alignment</string>
     <string name="ui_all_local_lyrics_removed">All local lyrics removed for this song</string>
     <string name="ui_android_10_required">Requires Android 10+</string>
@@ -227,7 +227,7 @@
     <string name="ui_media_no_player">No player detected</string>
     <string name="ui_media_no_music">No music detected…not yet</string>
     <string name="ui_media_enable_notif_access">Enable notification access</string>
-    <string name="ui_no_media_source_status">No player selected</string>
+    <string name="ui_no_media_source_status">Waiting for playback</string>
     <string name="ui_no_offset">No offset</string>
     <string name="ui_no_plain_lrc_bound_to_song">No plain lyrics</string>
     <string name="ui_no_plain_lrc">No plain lyrics</string>
@@ -297,7 +297,7 @@ Word-by-word LRC:
 
 Word-timed TTML:
 &lt;p begin="00:15.600" end="00:18.000"&gt;&lt;span begin="00:15.600" end="00:18.000"&gt;Lyrics&lt;/span&gt;&lt;/p&gt;</string>
-    <string name="ui_manage_lyrics_select_player_hint">Play a song, then select a player to follow in Media</string>
+    <string name="ui_manage_lyrics_select_player_hint">Turn on the system in Media and play a song.</string>
     <string name="ui_playback_error">Playback error</string>
     <string name="ui_playing">Playing</string>
     <string name="ui_please_choose_a_plain_lrc_lyrics_file">Choose a .lrc, .ttml or .txt file</string>
@@ -306,7 +306,7 @@ Word-timed TTML:
     <string name="ui_importing_lyrics">Importing lyrics…</string>
     <string name="ui_lrc_file_too_large">Choose a lyrics file under 30 MB</string>
     <string name="ui_loading">Loading…</string>
-    <string name="ui_please_play_and_select_a_song_first">Play a song and select its player first</string>
+    <string name="ui_please_play_and_select_a_song_first">Play a song with the system on first.</string>
     <string name="ui_prev_current_next">Prev + current + next</string>
     <string name="ui_previous_current">Previous + current</string>
     <string name="ui_previous_lyric_preview">これは前の歌詞プレビューです</string>
@@ -418,11 +418,11 @@ Word-timed TTML:
     <string name="ui_word_by_word_overwrite_message">Replaces word-by-word lyrics and rebuilds plain lyrics</string>
     <string name="ui_overwrite_plain_lyrics_msg">Replaces the current plain lyrics</string>
     <string name="ui_status_popups_mute">Hide status pop-ups</string>
-    <string name="ui_bluetooth_lyrics">Bluetooth lyrics</string>
-    <string name="ui_bluetooth_lyrics_hint">Select Apple Music on the Media tab and turn on floating lyrics. Connect one selected audio device at a time. The title shows the current line and the artist field shows the song and artist. Android may also show lyrics on your lock screen or other devices.</string>
+    <string name="ui_bluetooth_lyrics">Show lyrics on Bluetooth</string>
+    <string name="ui_bluetooth_lyrics_hint">While Apple Music plays, the title shows lyrics and the artist field shows the song and artist. Lyrics may also appear on your lock screen or other devices.</string>
     <string name="ui_bluetooth_allow">Allow access to paired devices</string>
     <string name="ui_bluetooth_no_devices">Pair your audio device and turn on Bluetooth.</string>
-    <string name="ui_bluetooth_devices">Send lyrics to these devices</string>
+    <string name="ui_bluetooth_devices">Paired devices</string>
     <string name="ui_bluetooth_permission_denied">Allow Nearby devices in the app permissions to choose a Bluetooth device.</string>
     <string name="ui_translation_only">Translation only</string>
     <string name="ui_unknown_artist">Unknown artist</string>
@@ -643,4 +643,38 @@ Word-timed TTML:
     <string name="media_rule_help">If both are correct, just close this window.</string>
     <string name="media_rule_alternatives">Wrong song? Choose the correct match</string>
     <string name="media_rule_confirm">Use this format for future tracks in %1$s?</string>
+
+    <string name="ui_media_auto_selection">Enable system</string>
+    <string name="ui_media_detection_enabled_hint">On · Automatically detects the app playing music and syncs lyrics.</string>
+    <string name="ui_media_detection_disabled_hint">Off · Music detection, lyric sync, and external sharing are paused.</string>
+
+    <string name="ui_bluetooth_block_list">Blocklist</string>
+    <string name="ui_bluetooth_allow_list">Allowlist</string>
+    <string name="ui_bluetooth_block_list_hint">All devices are allowed by default. If any checked audio device is connected, lyrics stop for all devices.</string>
+    <string name="ui_bluetooth_allow_list_hint">Only checked devices are allowed. If any unchecked audio device is connected, lyrics stop for all devices.</string>
+
+    <string name="ui_discord_title">Discord</string>
+    <string name="ui_discord_summary">Share what you’re playing on Discord via LRCHub</string>
+    <string name="ui_discord_setup">Link your Discord account on your LRCHub page and approve the requested permissions. Turn on activity sharing in Discord. You can also edit the display template on LRCHub.</string>
+    <string name="ui_discord_my_page">Open my LRCHub page</string>
+    <string name="ui_discord_token">LRCHub recovery spell</string>
+    <string name="ui_discord_token_saved">Recovery spell saved</string>
+    <string name="ui_discord_token_locked">Turn sharing off before replacing or removing the saved spell.</string>
+    <string name="ui_discord_save_hint">Saving checks your connection to LRCHub. Sharing stays off.</string>
+    <string name="ui_discord_remove_confirm">Remove the saved recovery spell from this device?</string>
+    <string name="ui_discord_check">Check connection</string>
+    <string name="ui_discord_disclosure">When sharing is on, DynamicLyrics sends the song title, artist, album, duration, playback position, playback state, current lyric line and cover art to LRCHub. Anyone with the public cover art URL can view the image for 24 hours.</string>
+    <string name="ui_discord_enable">Share on Discord</string>
+    <string name="ui_discord_independent">Sharing works even when floating lyrics are hidden.</string>
+    <string name="ui_discord_system_wait">Waiting for DynamicLyrics to be turned on</string>
+    <string name="ui_discord_idle">Stopped</string>
+    <string name="ui_discord_checking">Checking connection…</string>
+    <string name="ui_discord_ready">Linked · Waiting</string>
+    <string name="ui_discord_sending">Sent · Awaiting confirmation</string>
+    <string name="ui_discord_updated">Discord activity updated</string>
+    <string name="ui_discord_authorization">Authorize Discord on your LRCHub page</string>
+    <string name="ui_discord_invalid">Invalid recovery spell</string>
+    <string name="ui_discord_connection_error">Could not connect to LRCHub</string>
+    <string name="ui_discord_storage_error">Could not save or read the recovery spell</string>
+    <string name="ui_discord_worker_error">Discord activity could not be updated</string>
 </resources>

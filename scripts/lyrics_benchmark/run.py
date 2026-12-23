@@ -173,13 +173,13 @@ def main():
         env['NO_PROXY'] = env['no_proxy'] = 'localhost,127.0.0.1'
     subprocess.run(['cargo', 'build', '--manifest-path', 'lyrics-core/Cargo.toml'], cwd=ROOT, env=env, check=True)
     gradlew = 'gradlew.bat' if os.name == 'nt' else './gradlew'
-    subprocess.run([gradlew, ':app:writeLyricsBenchmarkClasspath', '-Pairlyrics.skipRustBuild=true'],
+    subprocess.run([gradlew, ':app:writeLyricsBenchmarkClasspath', '-Pdynamiclyrics.skipRustBuild=true'],
                    cwd=ROOT, env=env, check=True)
     try:
         jars = load_classpath(ROOT / 'app/build/lyrics-benchmark/classpath.json')
     except (OSError, ValueError) as error:
         parser.error(f'Cannot load benchmark dependencies: {error}')
-    with tempfile.TemporaryDirectory(prefix='airlyrics-benchmark-') as build:
+    with tempfile.TemporaryDirectory(prefix='dynamiclyrics-benchmark-') as build:
         cp = os.pathsep.join(map(str, [Path(build), *jars]))
         subprocess.run([javac, '--release', '17', '-cp', cp, '-d', build, str(HERE/'Benchmark.java')],
                        env=env, check=True)

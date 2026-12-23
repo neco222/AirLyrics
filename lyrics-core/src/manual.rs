@@ -102,7 +102,7 @@ pub(crate) fn search_term(track: &Track) -> String {
 }
 
 #[no_mangle]
-pub extern "system" fn Java_com_andsi_airlyrics_lyrics_providers_ManualLyricsNative_requestJson(
+pub extern "system" fn Java_jp_neco222_dynamiclyrics_lyrics_providers_ManualLyricsNative_requestJson(
     mut env: JNIEnv,
     _this: JObject,
     request: JString,

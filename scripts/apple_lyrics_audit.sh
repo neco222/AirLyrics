@@ -5,10 +5,10 @@ input="${1:?Usage: apple_lyrics_audit.sh <lyrics.ttml|native.json|directory|-> [
 output="${2:-$root/build/apple-lyrics-audit}"
 mkdir -p "$output"
 output="$(cd "$output" && pwd)"
-export AIRLYRICS_AUDIT_OUTPUT="$output"
-unset AIRLYRICS_AUDIT_DIR AIRLYRICS_AUDIT_INPUT AIRLYRICS_AUDIT_TRACE
+export DYNAMICLYRICS_AUDIT_OUTPUT="$output"
+unset DYNAMICLYRICS_AUDIT_DIR DYNAMICLYRICS_AUDIT_INPUT DYNAMICLYRICS_AUDIT_TRACE
 if [[ -d "$input" ]]; then
-    export AIRLYRICS_AUDIT_DIR="$(realpath "$input")"
+    export DYNAMICLYRICS_AUDIT_DIR="$(realpath "$input")"
     method=auditDirectory
     report=summary.md
 else
@@ -22,15 +22,15 @@ else
         input="$output/native.json"
         trace="$output/trace.json"
     fi
-    export AIRLYRICS_AUDIT_INPUT="$input"
-    if [[ -f "$trace" ]]; then export AIRLYRICS_AUDIT_TRACE="$trace"; fi
+    export DYNAMICLYRICS_AUDIT_INPUT="$input"
+    if [[ -f "$trace" ]]; then export DYNAMICLYRICS_AUDIT_TRACE="$trace"; fi
     method=audit
     report=report.md
 fi
 cd "$root"
-audit_class=com.andsi.airlyrics.lyrics.providers.AppleLyricsAuditTest
-./gradlew --offline :app:testDebugUnitTest -Pairlyrics.skipRustBuild=true \
-    -Pairlyrics.enableAppleLyricsAudit=true --tests "$audit_class.$method" --rerun
+audit_class=jp.neco222.dynamiclyrics.lyrics.providers.AppleLyricsAuditTest
+./gradlew --offline :app:testDebugUnitTest -Pdynamiclyrics.skipRustBuild=true \
+    -Pdynamiclyrics.enableAppleLyricsAudit=true --tests "$audit_class.$method" --rerun
 python3 -B scripts/test_reports/summary.py app/build/test-results/testDebugUnitTest-apple-audit \
     --strict --require-test "$audit_class#$method"
 printf '%s\n' "$output/$report"

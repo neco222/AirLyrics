@@ -1,6 +1,6 @@
 //! On-demand word versions for one manually selected recording. No automatic lookup or writes.
 //! Protocol references: Lyrics-Helper (Apache-2.0), netease/api.rs, netease/eapi.rs,
-//! and krc/decrypter.rs. Implemented against AirLyrics' reqwest and cancellation boundary.
+//! and krc/decrypter.rs. Implemented against DynamicLyrics' reqwest and cancellation boundary.
 use crate::{manual::Track, *};
 use base64::{engine::general_purpose::STANDARD, Engine};
 use regex::Regex;

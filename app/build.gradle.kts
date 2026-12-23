@@ -21,26 +21,26 @@ fun signingValue(vararg keys: String): String? {
 }
 
 val releaseStoreFile = signingValue(
-    "airlyrics.release.storeFile",
-    "AIRLYRICS_RELEASE_STORE_FILE",
+    "dynamiclyrics.release.storeFile",
+    "DYNAMICLYRICS_RELEASE_STORE_FILE",
     "RELEASE_STORE_FILE",
     "STORE_FILE"
 )
 val releaseStorePassword = signingValue(
-    "airlyrics.release.storePassword",
-    "AIRLYRICS_RELEASE_STORE_PASSWORD",
+    "dynamiclyrics.release.storePassword",
+    "DYNAMICLYRICS_RELEASE_STORE_PASSWORD",
     "RELEASE_STORE_PASSWORD",
     "STORE_PASSWORD"
 )
 val releaseKeyAlias = signingValue(
-    "airlyrics.release.keyAlias",
-    "AIRLYRICS_RELEASE_KEY_ALIAS",
+    "dynamiclyrics.release.keyAlias",
+    "DYNAMICLYRICS_RELEASE_KEY_ALIAS",
     "RELEASE_KEY_ALIAS",
     "KEY_ALIAS"
 )
 val releaseKeyPassword = signingValue(
-    "airlyrics.release.keyPassword",
-    "AIRLYRICS_RELEASE_KEY_PASSWORD",
+    "dynamiclyrics.release.keyPassword",
+    "DYNAMICLYRICS_RELEASE_KEY_PASSWORD",
     "RELEASE_KEY_PASSWORD",
     "KEY_PASSWORD"
 )
@@ -53,15 +53,15 @@ val releaseSigningValues = listOf(
 val hasReleaseSigning = releaseSigningValues.all { !it.isNullOrBlank() }
 val hasPartialReleaseSigning = releaseSigningValues.any { !it.isNullOrBlank() } && !hasReleaseSigning
 // Publishable client credential only. Never read the local smoke-test secret file.
-val spicyClientKey = signingValue("airlyrics.spicy.clientKey", "AIRLYRICS_SPICY_CLIENT_KEY").orEmpty().trim()
+val spicyClientKey = signingValue("dynamiclyrics.spicy.clientKey", "DYNAMICLYRICS_SPICY_CLIENT_KEY").orEmpty().trim()
 if (spicyClientKey.isNotEmpty() && !Regex("sl_pk_[A-Za-z0-9_-]+").matches(spicyClientKey)) {
     throw GradleException("Spicy requires a publishable sl_pk_ client key; secret keys cannot be packaged.")
 }
 
-val buildX8664 = providers.gradleProperty("airlyrics.buildX86_64").orNull == "true"
+val buildX8664 = providers.gradleProperty("dynamiclyrics.buildX86_64").orNull == "true"
 // Keep the updater independent of signing so F-Droid can reproduce the GitHub APK.
-val appUpdateInstallerOverride = providers.gradleProperty("airlyrics.enableAppUpdateInstaller").orNull?.let { it == "true" }
-val appleLyricsAuditEnabled = providers.gradleProperty("airlyrics.enableAppleLyricsAudit").orNull == "true"
+val appUpdateInstallerOverride = providers.gradleProperty("dynamiclyrics.enableAppUpdateInstaller").orNull?.let { it == "true" }
+val appleLyricsAuditEnabled = providers.gradleProperty("dynamiclyrics.enableAppleLyricsAudit").orNull == "true"
 fun appUpdateInstallerEnabled(buildType: String?) =
     appUpdateInstallerOverride ?: (buildType == "release")
 
@@ -78,8 +78,8 @@ gradle.taskGraph.whenReady {
     if (requiresReleaseSigning && hasPartialReleaseSigning) {
         throw GradleException(
             "Incomplete release signing configuration. Please set all four values: " +
-                "airlyrics.release.storeFile, airlyrics.release.storePassword, " +
-                "airlyrics.release.keyAlias, airlyrics.release.keyPassword."
+                "dynamiclyrics.release.storeFile, dynamiclyrics.release.storePassword, " +
+                "dynamiclyrics.release.keyAlias, dynamiclyrics.release.keyPassword."
         )
     }
 
@@ -93,19 +93,19 @@ gradle.taskGraph.whenReady {
 }
 
 android {
-    namespace = "com.andsi.airlyrics"
+    namespace = "jp.neco222.dynamiclyrics"
     compileSdk = 37
     ndkVersion = "26.3.11579264"
 
     defaultConfig {
-        applicationId = "com.andsi.airlyrics"
+        applicationId = "jp.neco222.dynamiclyrics"
         buildConfigField("boolean", "APP_UPDATE_INSTALLER_ENABLED", appUpdateInstallerEnabled(null).toString())
         buildConfigField("String", "SPICY_CLIENT_KEY", "\"$spicyClientKey\"")
         minSdk = 26
         //noinspection OldTargetApi
         targetSdk = 36
-        versionCode = 23
-        versionName = "1.2.12"
+        versionCode = 1
+        versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         ndk {
@@ -212,7 +212,7 @@ androidComponents {
 tasks.withType<Test>().configureEach {
     maxHeapSize = "1g"
     if (!appleLyricsAuditEnabled) {
-        exclude("com/andsi/airlyrics/lyrics/providers/AppleLyricsAuditTest.class")
+        exclude("jp/neco222/dynamiclyrics/lyrics/providers/AppleLyricsAuditTest.class")
     }
 }
 
@@ -299,15 +299,15 @@ tasks.register<Exec>("buildRustLyrics") {
         // Git commit being built. Upstream and F-Droid therefore use the same
         // timestamp without a release-specific hard-coded metadata override.
         val sourceDateEpoch = normalizedUnixTimestamp(
-            "airlyrics.sourceDateEpoch",
-            providers.gradleProperty("airlyrics.sourceDateEpoch").orNull
+            "dynamiclyrics.sourceDateEpoch",
+            providers.gradleProperty("dynamiclyrics.sourceDateEpoch").orNull
         ) ?: normalizedUnixTimestamp(
             "SOURCE_DATE_EPOCH",
             environment["SOURCE_DATE_EPOCH"]?.toString()
         ) ?: gitCommitTimestamp(rootProject.projectDir)
         ?: throw GradleException(
             "Unable to determine SOURCE_DATE_EPOCH. Build from a Git checkout, " +
-                "set SOURCE_DATE_EPOCH, or pass -Pairlyrics.sourceDateEpoch=<unix-seconds>."
+                "set SOURCE_DATE_EPOCH, or pass -Pdynamiclyrics.sourceDateEpoch=<unix-seconds>."
         )
 
         environment("SOURCE_DATE_EPOCH", sourceDateEpoch)
@@ -350,7 +350,7 @@ tasks.register<Exec>("buildRustLyrics") {
         // rustc applies the last matching remap. Keep broad roots first and more
         // specific roots last so generated objects never retain machine paths.
         val pathRemaps = linkedMapOf(
-            rootProject.projectDir.canonicalFile.path.replace(File.separatorChar, '/') to "/airlyrics",
+            rootProject.projectDir.canonicalFile.path.replace(File.separatorChar, '/') to "/dynamiclyrics",
             rustupHome.canonicalFile.path.replace(File.separatorChar, '/') to "/rustup-home",
             cargoHome.canonicalFile.path.replace(File.separatorChar, '/') to "/cargo-home",
             cargoTargetDir.canonicalFile.path.replace(File.separatorChar, '/') to "/cargo-target"
@@ -371,7 +371,7 @@ tasks.register<Exec>("buildRustLyrics") {
 
         environment(
             "CARGO_ENCODED_RUSTFLAGS",
-            (inheritedRustFlags + remapFlags).joinToString(rustFlagsSeparator.toString())
+            (inheritedRustFlags + remapFlags + listOf("-C", "link-arg=-Wl,-z,max-page-size=16384")).joinToString(rustFlagsSeparator.toString())
         )
     }
 
@@ -398,7 +398,7 @@ tasks.register<Exec>("buildRustLyrics") {
 }
 
 tasks.named("preBuild") {
-    if (providers.gradleProperty("airlyrics.skipRustBuild").orNull != "true") {
+    if (providers.gradleProperty("dynamiclyrics.skipRustBuild").orNull != "true") {
         dependsOn("buildRustLyrics")
     }
 }

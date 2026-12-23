@@ -13,7 +13,7 @@ case "${1:-}" in
     ;;
   "")
     python3 -B scripts/architecture/check.py
-    exec ./gradlew :app:checkArchitecture -Pairlyrics.skipRustBuild=true --stacktrace
+    exec ./gradlew :app:checkArchitecture -Pdynamiclyrics.skipRustBuild=true --stacktrace
     ;;
   *)
     echo "Usage: $0 [--source-only|--update-docs]" >&2

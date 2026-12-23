@@ -1,7 +1,1 @@
-v1.0.0
-
-• Prepare signed release APK build
-• Fix bugs caused by dependency updates
-• Add user guide and update documentation
-• Release APK
-• Fix lyrics continuing after the media source app is killed
+DynamicLyrics v1.0.0 introduces automatic player detection, floating synced lyrics, and LRC and TTML imports. Bluetooth lyrics for the official Apple Music app are on by default. Discord activity through LRCHub is off by default.

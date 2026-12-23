@@ -1,216 +1,81 @@
-<!--suppress HtmlDeprecatedAttribute -->
-<div align="center">
+<p align="center">
+  <img src="docs/assets/dynamiclyrics.png" width="112" height="112" alt="">
+</p>
+<h1 align="center">DynamicLyrics</h1>
+<p align="center">用习惯的音乐应用听歌，在 Android 上跟着音乐查看同步歌词。</p>
+<p align="center">
+  <a href="https://github.com/neco222/DynamicLyrics/releases">下载</a> ·
+  <a href="PRIVACY.zh-CN.md">隐私政策</a> ·
+  <a href="https://github.com/neco222/DynamicLyrics/issues">问题与建议</a> ·
+  <a href="README.md">日本語</a>
+</p>
 
-<!--suppress CheckImageSize -->
-<img src="docs/assets/airlyrics-logo.png" width="120" alt="AirLyrics Logo" />
+<p align="center">
+  <img src="fastlane/metadata/android/zh-CN/images/phoneScreenshots/1.png" alt="媒体" width="23%">
+  <img src="fastlane/metadata/android/zh-CN/images/phoneScreenshots/2.png" alt="悬浮窗" width="23%">
+  <img src="fastlane/metadata/android/zh-CN/images/phoneScreenshots/3.png" alt="设置" width="23%">
+  <img src="fastlane/metadata/android/zh-CN/images/phoneScreenshots/4.png" alt="关于" width="23%">
+</p>
 
-# AirLyrics
+截图中的歌曲、歌词和封面均为演示样例。
 
-一个轻量的 Android 悬浮歌词应用。跟随当前播放的歌曲显示同步歌词，支持调整悬浮窗外观和导入本地歌词。
+## 安装
 
-[English](README.md) · [简体中文](README.zh-CN.md)
+在 **Android 8.0 及以上的 ARM64 设备**上下载 [DynamicLyrics-v1.0.0-arm64-v8a.apk](https://github.com/neco222/DynamicLyrics/releases/download/v1.0.0/DynamicLyrics-v1.0.0-arm64-v8a.apk)，按照 Android 提示安装。在 **设置 → 系统 → 语言** 中可切换界面语言。要使用日语，请选择 **日本語**。
 
-<br />
+正式版会在启动或回到前台时从 GitHub 获取更新信息，按设备本地日期每天自动检查一次。发现新版本时，点击 **更新** 才会下载 APK。下载完成后，点击 **安装** 并在 Android 中确认。也可以在 **设置 → 关于** 中点击版本号手动检查。
 
-[下载](https://github.com/AirLyrics/AirLyrics/releases) · [文档](docs/README.zh-CN.md) ·
-[隐私政策](PRIVACY.zh-CN.md) · [建议与反馈](https://github.com/AirLyrics/AirLyrics/issues)
+## 显示歌词
 
-<br />
+1. 在 **设置 → 系统** 中授予 **通知访问权限**。
+2. 在音乐应用中播放歌曲。DynamicLyrics 会自动识别正在播放的应用，在 **媒体** 中显示封面、播放位置、当前一行同步歌词及其上一行和下一行。
+3. 如需在其他应用上方显示歌词，请在 **设置 → 系统** 中授予 **悬浮窗权限**。悬浮窗默认开启，位于屏幕左上角，文字左对齐。在 **悬浮窗** 中可以调整位置、字号和颜色。
 
-![Platform](https://img.shields.io/badge/platform-Android-brightgreen?style=flat-square)
-![Kotlin](https://img.shields.io/badge/Kotlin-Android-blueviolet?style=flat-square)
-![Rust](https://img.shields.io/badge/Rust-lyrics--core-orange?style=flat-square)
-[![Release](https://img.shields.io/github/v/release/AirLyrics/AirLyrics?style=flat-square)](https://github.com/AirLyrics/AirLyrics/releases)
+**媒体 → 启用系统** 默认开启。关闭后，歌曲识别、歌词同步、蓝牙歌词和 Discord 分享都会停止，各项设置保留。**单独隐藏悬浮窗不影响蓝牙歌词和 Discord 分享。**
 
-</div>
+### 选择歌词来源
 
----
+在 **设置 → 歌词** 中选择歌词来源和搜索顺序。也可以导入 LRC 或 TTML 文件，调整歌词的显示时间。
 
-## 项目状态
+从 Apple Music 获取歌词需要有效的订阅。在 **设置 → 歌词 → Apple Music 账号** 中登录，然后将 Apple Music 选为歌词来源。歌词是否可用取决于歌曲和账号所在地区。使用其他来源或本地歌词时，无需在 DynamicLyrics 中登录 Apple Music。
 
-AirLyrics 目前已可用于日常听歌，仍在持续维护和改进。(更新可能有点慢，但我有在维护！)
+如果显示的是其他版本的歌词，打开 **设置 → 歌词 → 当前歌曲歌词 → 搜索歌词**，打开目标歌词并点击 **应用到当前歌曲**。
 
-不同 Android 版本、设备厂商和音乐应用可能存在兼容性差异。
-用着哪里不顺，或者有什么想加的，可以开个 [Issue](https://github.com/AirLyrics/AirLyrics/issues) 告诉我。AirLyrics 里不少功能，都是大家提出来的。
+## 在蓝牙设备的歌名栏显示歌词
 
----
+蓝牙歌词仅支持在手机的**官方 Apple Music 应用**中播放的歌曲。音乐仍由 Apple Music 播放，可以逐行显示来自任意来源的同步歌词。
 
-## 快速开始
+**蓝牙歌词默认开启，允许所有设备。** 可在 **悬浮窗** 或 **设置 → 系统** 中更改。Android 12 及以上版本需要授予 **附近的设备** 权限。
 
-1. 安装 AirLyrics（需要 Android 8.0 或更高版本）。
-2. 在 **设置 > 系统** 中开启 **通知访问权限** 和 **悬浮窗权限**。
-3. 播放音乐，并在 **媒体** 页面手动选择对应的播放器。
-4. 打开 **悬浮窗** 页面，点击底栏的 **显示**。
-
-正式版可在 **设置 > 关于** 检查并安装来自 GitHub 的更新。
-
-更多设置和常见问题见[使用说明书](docs/USER_GUIDE.zh-CN.md)。
-
----
-
-## 功能一览
-
-- **悬浮歌词**：通过系统 MediaSession 自动识别所选播放器的曲目和播放状态，换歌时更新歌词，支持暂停时自动隐藏。
-- **逐字高亮与外观**：歌词可随播放逐字高亮。可旋转悬浮窗、导入字体、保存色票，实时预览动效并将样式保存为预设。
-- **搜索与导入**：可按歌名、歌手或专辑搜索歌词，先预览再应用，也可导入本地 LRC 或 TTML 歌词。
-- **编辑与校时**：可编辑整首歌词、逐行或逐字校时，并为每首歌保存整体时间偏移。
-
----
-
-## 截图
-
-<!--suppress HtmlDeprecatedAttribute -->
-<div align="center">
-
-<table>
-  <tr>
-    <!--suppress HtmlDeprecatedAttribute -->
-    <td align="center">
-      <!--suppress CheckImageSize -->
-      <img src="fastlane/metadata/android/zh-CN/images/phoneScreenshots/1.png" width="240" alt="当前播放的歌曲和可用播放器" />
-      <br />
-      <sub>媒体</sub>
-    </td>
-    <!--suppress HtmlDeprecatedAttribute -->
-    <td align="center">
-      <!--suppress CheckImageSize -->
-      <img src="fastlane/metadata/android/zh-CN/images/phoneScreenshots/2.png" width="240" alt="选中 Spicy Lyrics 来源的歌词搜索表单" />
-      <br />
-      <sub>Spicy Lyrics 搜索</sub>
-    </td>
-    <!--suppress HtmlDeprecatedAttribute -->
-    <td align="center">
-      <!--suppress CheckImageSize -->
-      <img src="fastlane/metadata/android/zh-CN/images/phoneScreenshots/3.png" width="240" alt="显示来源和格式的最近歌词列表" />
-      <br />
-      <sub>最近歌词</sub>
-    </td>
-  </tr>
-  <tr>
-    <!--suppress HtmlDeprecatedAttribute -->
-    <td align="center">
-      <!--suppress CheckImageSize -->
-      <img src="fastlane/metadata/android/zh-CN/images/phoneScreenshots/4.png" width="240" alt="整段编辑模式下带时间戳的歌词" />
-      <br />
-      <sub>歌词编辑</sub>
-    </td>
-    <!--suppress HtmlDeprecatedAttribute -->
-    <td align="center">
-      <!--suppress CheckImageSize -->
-      <img src="fastlane/metadata/android/zh-CN/images/phoneScreenshots/5.png" width="240" alt="悬浮歌词的预设、字体和窗口布局设置" />
-      <br />
-      <sub>悬浮歌词外观</sub>
-    </td>
-    <!--suppress HtmlDeprecatedAttribute -->
-    <td align="center">
-      <!--suppress CheckImageSize -->
-      <img src="fastlane/metadata/android/zh-CN/images/phoneScreenshots/6.png" width="240" alt="悬浮窗的动画效果和自动隐藏选项" />
-      <br />
-      <sub>动画效果与自动隐藏</sub>
-    </td>
-  </tr>
-  <tr>
-    <!--suppress HtmlDeprecatedAttribute -->
-    <td align="center" colspan="3">
-      <!--suppress CheckImageSize -->
-      <img src="fastlane/metadata/android/zh-CN/images/phoneScreenshots/7.png" width="240" alt="悬浮歌词文字颜色面板与预设色板" />
-      <br />
-      <sub>文字颜色</sub>
-    </td>
-  </tr>
-</table>
-
-</div>
-
----
-
-## 权限说明
-
-AirLyrics 使用以下权限或系统功能：
-
-| 权限 / 系统功能 | 用途 |
+| 设置 | 允许显示歌词的设备 |
 | --- | --- |
-| 显示在其他应用上层 | 显示悬浮歌词窗口 |
-| 通知访问权限 | 获取当前播放的媒体信息 |
-| 通知权限 | 显示前台服务通知及控制按钮 |
-| 使用情况访问 | 判断所选应用是否可见，用于控制悬浮歌词的显示（可选，Android 10+） |
-| 网络访问 | 在线搜索歌词，GitHub 发布版也用于检查应用更新 |
-| 文件选择器 | 导入本地歌词、选择歌词保存目录 |
-| 安装未知应用 | 经 Android 确认后安装 GitHub 更新 |
+| 黑名单（默认） | 排除勾选的设备。初始名单为空。 |
+| 白名单 | 只允许勾选的设备。名单为空时不发送歌词。 |
 
-有关权限、数据存储和联网搜索的详细说明，见[隐私政策](PRIVACY.zh-CN.md)。
+只要连接的蓝牙音频设备中有一台不在允许范围内，所有设备就会停止接收歌词。
 
----
+歌名栏显示当前一行歌词，歌手栏显示“歌名・歌手”。首行开始前或没有同步歌词时，歌名栏为空。暂停时保留当前一行。播放、暂停、上一曲和下一曲操作会转发给 Apple Music。
 
-## 文档
+Android 锁屏、智能手表等也可能显示歌词。歌名更新和封面显示取决于手机和接收设备。已通过 Android 15 模拟器、测试播放器和虚拟蓝牙接收设备验证歌词、封面和播放控制。**尚未用官方 Apple Music 应用和特斯拉实车进行验证。**
 
-| 文档 | 内容 |
-| --- | --- |
-| [文档首页](docs/README.zh-CN.md) | 中文文档索引 |
-| [隐私政策](PRIVACY.zh-CN.md) | 权限、数据存储与联网搜索 |
-| [使用说明书](docs/USER_GUIDE.zh-CN.md) | 使用方法与常见问题 |
-| [歌词格式](docs/LYRICS_FORMAT.zh-CN.md) | 本地 LRC、TTML 与 TXT 导入说明 |
-| [贡献指南](docs/CONTRIBUTING.zh-CN.md) | 问题反馈、本地化致谢与维护检查 |
-| [项目架构](docs/ARCHITECTURE.zh-CN.md) | 模块划分与运行流程 |
+## 在 Discord 显示正在播放的歌曲
 
----
+**分享默认关闭。** DynamicLyrics 通过 [LRCHub](https://lrchub.coreone.work) 在 Discord 活动中显示歌曲信息。
 
-## 从源码构建
+1. 通过 **设置 → Discord** 打开 [LRCHub 个人主页](https://lrchub.coreone.work/mypage)，选择 **Discordに連携する** 完成额外授权，并在 Discord 中开启活动分享。
+2. 输入 LRCHub 的 **复活咒文（復活の呪文）** 并点击 **保存**。应用会在设备上加密保存凭据并检查连接。仅保存咒文不会开启分享。
+3. 阅读分享说明后，开启 **分享到 Discord**。如需更换或删除咒文，请先关闭分享。
 
-### 环境要求
+在个人主页中可以分别编辑 **显示名称、标题、副标题 1 和副标题 2**。每一项都能自由组合 `{title}`（歌名）、`{artist}`（歌手）、`{album}`（专辑）和 `{lyrics}`（当前一行歌词）。
 
-- JDK 17
-- Android SDK
-- Android NDK `26.3.11579264`
-- Rust stable（通过 `rustup` 安装）
-- `cargo-ndk`
-- Rust Android 编译目标：
-  - 默认构建 `arm64-v8a`，需要安装 `aarch64-linux-android`。
-  - 使用 `-Pairlyrics.buildX86_64=true` 构建时，还需安装 `x86_64-linux-android`。
+分享期间，应用会向 LRCHub 发送歌曲信息、播放状态和位置、当前一行歌词及封面。不会发送 Spicy Lyrics 等禁止导出的歌词。**任何人都可以通过公开链接查看封面，最长有效期为 24 小时。** 请勿公开复活咒文和账号信息。详见[隐私政策](PRIVACY.zh-CN.md)。
 
-推荐通过 Android Studio 安装和配置 Android SDK、NDK。
-测试和 lint 命令见[维护检查](docs/CONTRIBUTING.zh-CN.md#维护检查)。
+## 从 AirLyrics 迁移
 
-### 克隆仓库
+DynamicLyrics 的应用 ID 为 `jp.neco222.dynamiclyrics`。它与 AirLyrics（`com.andsi.airlyrics`）是两个独立的应用，可同时安装。设置和已保存的歌词不会自动迁移。解压 AirLyrics 导出的 ZIP 后，可以逐首导入歌词。已经保存的歌词也可以[批量替换](docs/USER_GUIDE.zh-CN.md#批量管理已保存歌词)。
 
-```bash
-git clone https://github.com/AirLyrics/AirLyrics.git
-cd AirLyrics
-```
+## 文档与许可证
 
-### 构建 Debug APK
+[使用说明与常见问题](docs/USER_GUIDE.zh-CN.md) · [歌词文件格式](docs/LYRICS_FORMAT.zh-CN.md) · [构建与贡献指南](docs/CONTRIBUTING.zh-CN.md)
 
-```bash
-./gradlew assembleDebug
-```
-
-构建完成后，APK 位于：
-
-```txt
-app/build/outputs/apk/debug/
-```
-
----
-
-## 反馈与贡献
-
-欢迎通过 [GitHub Issues](https://github.com/AirLyrics/AirLyrics/issues) 反馈问题或提出建议。
-反馈 Bug 时，请尽量附上设备型号、Android 版本、使用的音乐应用和复现步骤，方便排查。
-有图片或者视频也很好。
-
-翻译或文档问题的反馈方式见[贡献指南](docs/CONTRIBUTING.zh-CN.md)。
-
-真的感谢所有提供反馈和参与贡献的人。
-
----
-
-## 鸣谢
-
-- [waylyrics](https://github.com/waylyrics/waylyrics)
-- [Lyrics-Helper](https://github.com/ChouChiu/Lyrics-Helper)：云端 QRC 解密（Apache-2.0，见[声明](app/src/main/assets/third_party/lyrics-helper/NOTICE)）。
-
----
-
-## 许可证
-
-本项目采用 [MIT License](LICENSE)。
+DynamicLyrics 是基于 AndSi-327 和其他贡献者开发的 [AirLyrics](https://github.com/AirLyrics/AirLyrics) 独立维护的版本，沿用 [MIT 许可证](LICENSE)。感谢 [waylyrics](https://github.com/waylyrics/waylyrics) 和 [Lyrics-Helper](https://github.com/ChouChiu/Lyrics-Helper)。所用库、词典和字体的许可证见[第三方许可](app/src/main/assets/third_party/)和[版权声明](app/src/main/assets/third_party/lyrics-helper/NOTICE)。

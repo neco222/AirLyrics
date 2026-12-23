@@ -1,7 +1,7 @@
 <resources>
     <string name="ui_expand_text">Expandir texto</string>
     <string name="ui_collapse_text">Contraer texto</string>
-    <string name="app_name">AirLyrics</string>
+    <string name="app_name">DynamicLyrics</string>
     <string name="local_source_cache_provider">Caché · %1$s</string>
     <string name="lyrics_word_by_word_format_invalid_lines">Líneas inválidas: %1$s%2$s\n\nLínea [00:12.34] · palabra &lt;00:12.34&gt;; las líneas de traducción solo necesitan [00:12.34]</string>
     <string name="lyrics_lookup_failed">La búsqueda de %1$s falló</string>
@@ -25,9 +25,9 @@
     <string name="provider_netease_compact">NetEase</string>
     <string name="ui_title_subtitle">%1$s\n%2$s</string>
     <string name="ui_about">Acerca de</string>
-    <string name="ui_active_players">Reproductores disponibles</string>
+    <string name="ui_active_players">Reproductores detectados</string>
     <string name="ui_adjustment_mode">Modo de ajuste</string>
-    <string name="ui_airlyrics_floating_lyrics">Letras flotantes de AirLyrics</string>
+    <string name="ui_dynamiclyrics_floating_lyrics">Letras flotantes de DynamicLyrics</string>
     <string name="ui_alignment">Alineación</string>
     <string name="ui_all_local_lyrics_removed">Se eliminaron todas las letras locales de esta canción</string>
     <string name="ui_android_10_required">Requiere Android 10 o superior</string>
@@ -224,7 +224,7 @@
     <string name="ui_media_no_player">No se detectó ningún reproductor</string>
     <string name="ui_media_no_music">No se detectó música…todavía no</string>
     <string name="ui_media_enable_notif_access">Activar acceso a notificaciones</string>
-    <string name="ui_no_media_source_status">Ningún reproductor seleccionado</string>
+    <string name="ui_no_media_source_status">Esperando reproducción</string>
     <string name="ui_no_offset">Sin desfase</string>
     <string name="ui_no_plain_lrc_bound_to_song">Sin letras simples</string>
     <string name="ui_no_plain_lrc">Sin letras simples</string>
@@ -294,7 +294,7 @@ LRC palabra por palabra:
 
 TTML de tiempo por palabra:
 &lt;p begin="00:15.600" end="00:18.000"&gt;&lt;span begin="00:15.600" end="00:18.000"&gt;Letra&lt;/span&gt;&lt;/p&gt;</string>
-    <string name="ui_manage_lyrics_select_player_hint">Reproduce una canción y luego selecciona un reproductor para seguir en Medios</string>
+    <string name="ui_manage_lyrics_select_player_hint">Activa el sistema en Medios y reproduce una canción.</string>
     <string name="ui_playback_error">Error de reproducción</string>
     <string name="ui_playing">Reproduciendo</string>
     <string name="ui_please_choose_a_plain_lrc_lyrics_file">Elige un archivo .lrc, .ttml o .txt</string>
@@ -303,7 +303,7 @@ TTML de tiempo por palabra:
     <string name="ui_importing_lyrics">Importando letras…</string>
     <string name="ui_lrc_file_too_large">Elige un archivo de letras de menos de 30 MB</string>
     <string name="ui_loading">Cargando…</string>
-    <string name="ui_please_play_and_select_a_song_first">Reproduce una canción y elige primero su reproductor</string>
+    <string name="ui_please_play_and_select_a_song_first">Activa el sistema y reproduce una canción.</string>
     <string name="ui_prev_current_next">Anterior + actual + siguiente</string>
     <string name="ui_previous_current">Anterior + actual</string>
     <string name="ui_previous_lyric_preview">これは前の歌詞プレビューです</string>
@@ -415,11 +415,11 @@ TTML de tiempo por palabra:
     <string name="ui_word_by_word_overwrite_message">Reemplaza las letras palabra por palabra y reconstruye las letras simples</string>
     <string name="ui_overwrite_plain_lyrics_msg">Reemplaza las letras simples actuales</string>
     <string name="ui_status_popups_mute">Ocultar mensajes emergentes de estado</string>
-    <string name="ui_bluetooth_lyrics">Letras por Bluetooth</string>
-    <string name="ui_bluetooth_lyrics_hint">Selecciona Apple Music en la pestaña de medios y activa las letras flotantes. Conecta un solo dispositivo de audio seleccionado a la vez. El título muestra la línea actual y el campo del artista muestra la canción y el artista. Android también puede mostrar la letra en la pantalla de bloqueo o en otros dispositivos.</string>
+    <string name="ui_bluetooth_lyrics">Mostrar letras por Bluetooth</string>
+    <string name="ui_bluetooth_lyrics_hint">Con Apple Music, el título muestra la letra y el campo del artista muestra la canción y el artista. La letra también puede aparecer en la pantalla de bloqueo o en otros dispositivos.</string>
     <string name="ui_bluetooth_allow">Permitir acceso a dispositivos vinculados</string>
     <string name="ui_bluetooth_no_devices">Activa Bluetooth y vincula tu dispositivo de audio.</string>
-    <string name="ui_bluetooth_devices">Enviar letras a estos dispositivos</string>
+    <string name="ui_bluetooth_devices">Dispositivos vinculados</string>
     <string name="ui_bluetooth_permission_denied">Permite el acceso a los dispositivos cercanos en los permisos de la aplicación.</string>
     <string name="ui_translation_only">Solo traducción</string>
     <string name="ui_unknown_artist">Artista desconocido</string>
@@ -638,4 +638,38 @@ TTML de tiempo por palabra:
     <string name="media_rule_help">Si ambos datos son correctos, cierra esta ventana.</string>
     <string name="media_rule_alternatives">¿Datos incorrectos? Elige la opción correcta</string>
     <string name="media_rule_confirm">¿Usar este formato para las próximas canciones de %1$s?</string>
+
+    <string name="ui_media_auto_selection">Activar el sistema</string>
+    <string name="ui_media_detection_enabled_hint">Activado · Se detecta automáticamente la aplicación que reproduce música y se sincroniza la letra.</string>
+    <string name="ui_media_detection_disabled_hint">Desactivado · Se detienen la detección de canciones, la sincronización de letras y el envío a otros dispositivos y servicios.</string>
+
+    <string name="ui_bluetooth_block_list">Lista de bloqueo</string>
+    <string name="ui_bluetooth_allow_list">Lista de permitidos</string>
+    <string name="ui_bluetooth_block_list_hint">De forma predeterminada, se permiten todos los dispositivos. Si se conecta algún dispositivo de audio marcado, se detiene el envío de letras a todos.</string>
+    <string name="ui_bluetooth_allow_list_hint">Solo se permiten los dispositivos marcados. Si se conecta algún dispositivo de audio sin marcar, se detiene el envío de letras a todos.</string>
+
+    <string name="ui_discord_title">Discord</string>
+    <string name="ui_discord_summary">Comparte en Discord lo que escuchas a través de LRCHub</string>
+    <string name="ui_discord_setup">En tu página de LRCHub, selecciona «Discordに連携する» para conceder permisos adicionales. Activa el uso compartido de actividad en Discord. También puedes editar la plantilla en LRCHub.</string>
+    <string name="ui_discord_my_page">Abrir mi página de LRCHub</string>
+    <string name="ui_discord_token">Hechizo de resurrección (復活の呪文)</string>
+    <string name="ui_discord_token_saved">Hechizo guardado</string>
+    <string name="ui_discord_token_locked">Desactiva el uso compartido para cambiar o eliminar el hechizo guardado.</string>
+    <string name="ui_discord_save_hint">Al guardar se comprueba la conexión con LRCHub. El uso compartido sigue desactivado.</string>
+    <string name="ui_discord_remove_confirm">¿Eliminar el hechizo guardado en este dispositivo?</string>
+    <string name="ui_discord_check">Comprobar conexión</string>
+    <string name="ui_discord_disclosure">Al activar el uso compartido, DynamicLyrics envía a LRCHub el título, el artista, el álbum, la duración, la posición y el estado de reproducción, la línea actual de la letra y la portada. Cualquier persona con la URL pública de la portada puede verla durante 24 horas.</string>
+    <string name="ui_discord_enable">Compartir en Discord</string>
+    <string name="ui_discord_independent">El uso compartido funciona aunque ocultes la letra flotante.</string>
+    <string name="ui_discord_system_wait">En espera hasta que actives DynamicLyrics</string>
+    <string name="ui_discord_idle">Detenido</string>
+    <string name="ui_discord_checking">Comprobando conexión…</string>
+    <string name="ui_discord_ready">Vinculado · En espera</string>
+    <string name="ui_discord_sending">Enviado · Esperando confirmación</string>
+    <string name="ui_discord_updated">Actividad de Discord actualizada</string>
+    <string name="ui_discord_authorization">Autoriza Discord en tu página de LRCHub</string>
+    <string name="ui_discord_invalid">El hechizo no es válido</string>
+    <string name="ui_discord_connection_error">No se pudo conectar con LRCHub</string>
+    <string name="ui_discord_storage_error">No se pudo guardar o leer el hechizo</string>
+    <string name="ui_discord_worker_error">No se pudo actualizar la actividad de Discord</string>
 </resources>

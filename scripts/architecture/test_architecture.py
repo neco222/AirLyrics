@@ -11,7 +11,7 @@ from policy import Policy, cycles
 from sources import analyze_file, check_sources, tokens
 
 ROOT = Path(__file__).resolve().parents[2]
-NS = "com.andsi.airlyrics"
+NS = "jp.neco222.dynamiclyrics"
 
 
 class SourcePolicyTest(unittest.TestCase):
@@ -70,7 +70,7 @@ class SourcePolicyTest(unittest.TestCase):
         for code, filename in [
             (f'val action = "{NS}.SHOW"', "Example.kt"),
             (f'val action = """{NS}.SHOW"""', "Example.kt"),
-            ('val action = "com.andsi.airlyrics.\\u0053HOW"', "Example.kt"),
+            ('val action = "jp.neco222.dynamiclyrics.\\u0053HOW"', "Example.kt"),
             (f'class Example {{ String action = "{NS}.SHOW"; }}', "Example.java"),
             ('val text = "${run { "' + NS + '.SHOW" }}"', "Example.kt"),
         ]:
@@ -102,7 +102,7 @@ class SourcePolicyTest(unittest.TestCase):
         self.assertTrue(any("protocol action must be owned" in e for e in errors), errors)
 
     def test_multiline_and_backtick_qualified_names_are_checked(self):
-        code = 'val x = com . andsi . airlyrics\n . `app` /* note */ . Hidden()'
+        code = 'val x = jp . neco222 . dynamiclyrics\n . `app` /* note */ . Hidden()'
         self.assertTrue(any("must not depend" in e for e in self.analyze(code)))
 
     def test_legal_shared_values_aliases_and_generated_resources(self):
@@ -158,7 +158,7 @@ val feedback: {NS}.feedback.AirFeedback? = null
 
     def test_new_production_source_set_cannot_silently_escape_checks(self):
         self.analyze("class Example")
-        path = self.root / "app/src/release/kotlin/com/andsi/airlyrics/ui/ReleaseOnly.kt"
+        path = self.root / "app/src/release/kotlin/jp/neco222/dynamiclyrics/ui/ReleaseOnly.kt"
         path.parent.mkdir(parents=True)
         path.write_text(f"package {NS}.ui\nclass ReleaseOnly")
         errors, _, _ = check_sources(self.root, self.policy)

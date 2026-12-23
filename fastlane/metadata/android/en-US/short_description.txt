@@ -1,1 +1,1 @@
-Synced floating lyrics: word-by-word effects, custom styles, and timing edits
+Follow synced lyrics over other apps, on Bluetooth and in Discord activity.

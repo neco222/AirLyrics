@@ -1,0 +1,1 @@
+DynamicLyrics v1.0.0 初版。プレーヤーの自動認識、同期歌詞のフローティング表示、LRC・TTML の読み込みに対応。純正 Apple Music の Bluetooth 歌詞表示は初期オン、LRCHub 経由の Discord 共有は初期オフです。

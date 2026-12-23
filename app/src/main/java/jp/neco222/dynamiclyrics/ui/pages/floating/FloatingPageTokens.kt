@@ -1,0 +1,28 @@
+package jp.neco222.dynamiclyrics.ui.pages.floating
+
+internal object FloatingPageTokens {
+    const val LIST_PADDING_TOP_DP = 4
+
+    const val SECTION_TITLE_TEXT_SP = 18f
+    const val SECTION_TITLE_PADDING_TOP_DP = 12
+    const val SECTION_TITLE_PADDING_BOTTOM_DP = 10
+
+    const val PREVIEW_LINE_SPACING_EXTRA_DP = 2
+    const val PREVIEW_TOGGLE_TOUCH_SIZE_DP = 48
+    const val PREVIEW_TOGGLE_VISIBLE_SIZE_DP = 32
+
+    const val PANEL_SELECTED_SCALE = 0.985f
+    const val PANEL_SELECTED_ALPHA = 0.92f
+    const val PANEL_TOUCH_MS = 420L
+    const val PANEL_POINTER_MS = 280L
+    const val PANEL_KEYBOARD_MS = 210L
+    const val PANEL_FADE_MS = 150L
+    const val PREVIEW_EXPAND_MS = 280L
+    const val PREVIEW_COLLAPSE_MS = 200L
+    const val PREVIEW_FADE_MS = 170L
+    const val PREVIEW_SLIDE_Y_DP = 6
+    const val PREVIEW_LOOP_START_DELAY_MS = 600L
+    const val PREVIEW_LOOP_INTERVAL_MS = 3_200L
+    const val PREVIEW_CLASSIC_FILL_MS = 2_800L
+    const val PREVIEW_CLASSIC_CYCLE_MS = 3_600L
+}

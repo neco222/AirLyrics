@@ -1,0 +1,241 @@
+package jp.neco222.dynamiclyrics.ui.pages.settings
+
+import android.animation.ValueAnimator
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.LinearLayout
+import android.widget.TextView
+import jp.neco222.dynamiclyrics.R
+import jp.neco222.dynamiclyrics.design.tokens.AirUiTokens
+import jp.neco222.dynamiclyrics.ui.components.airIconView
+import jp.neco222.dynamiclyrics.ui.components.card
+import jp.neco222.dynamiclyrics.ui.components.enableSoftPressFeedback
+import jp.neco222.dynamiclyrics.ui.components.normalText
+import jp.neco222.dynamiclyrics.ui.components.LocalLyricsRowView
+import jp.neco222.dynamiclyrics.ui.model.CurrentMediaUiInfo
+import jp.neco222.dynamiclyrics.ui.model.LocalLyricsUiItem
+import jp.neco222.dynamiclyrics.ui.model.LocalLyricsUiChange
+import jp.neco222.dynamiclyrics.ui.model.RecentLyricsUiState
+import jp.neco222.dynamiclyrics.ui.model.MainUiHost
+import jp.neco222.dynamiclyrics.ui.navigation.SettingsSubPage
+import jp.neco222.dynamiclyrics.ui.theme.colorAccentText
+import jp.neco222.dynamiclyrics.ui.theme.colorStroke
+import jp.neco222.dynamiclyrics.ui.theme.colorSurfaceLight
+import jp.neco222.dynamiclyrics.ui.theme.colorTextMuted
+import jp.neco222.dynamiclyrics.ui.theme.colorTextStrong
+
+
+internal fun createRecentLyricsCard(activity: MainUiHost): RefreshableSettingsCard = with(activity) {
+    val listBody = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+    }
+    val feedback = TextView(this).apply {
+        text = ""
+        textSize = AirUiTokens.TextSize.Caption
+        typeface = Typeface.DEFAULT_BOLD
+        setTextColor(colorAccentText)
+        gravity = Gravity.CENTER_VERTICAL
+        clearRefreshFeedbackOnDetach()
+    }
+    val refresh = lyricsSettingsRefreshIcon()
+    val header = LyricsSettingsHeader(
+        activity, R.string.ui_recent_local_lyrics, R.string.ui_tap_to_preview_or_edit, refresh.view, feedback,
+    )
+    var cardView: LinearLayout? = null
+    var renderedState: RecentLyricsUiState? = null
+    var currentKey: String? = null
+    var currentView: View? = null
+    var currentItemBinding: LocalLyricsUiItem? = null
+    var fallbackMediaText: TextView? = null
+    var recentRows = emptyMap<String, Pair<LocalLyricsUiItem, LocalLyricsRowView>>()
+    val emptyHint = normalText(activity, getString(R.string.ui_saved_lyrics_empty_hint))
+    listBody.addView(normalText(activity, getString(R.string.ui_loading)))
+
+    fun createRow(item: LocalLyricsUiItem, badgeText: String? = null): LocalLyricsRowView =
+        localLyricsRow(item, onLyricsChanged = { change ->
+            header.closeHint()
+            if (change == LocalLyricsUiChange.SAVED) {
+                playLocalRefreshFeedback(activity, listBody, feedback, getString(R.string.ui_applied), animateTarget = false)
+            }
+        }, badgeText = badgeText) as LocalLyricsRowView
+
+    fun createFallback(media: CurrentMediaUiInfo?): LinearLayout = LinearLayout(activity).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(AirUiTokens.Space.Xxl + AirUiTokens.Space.Xxs), dp(AirUiTokens.Space.Xxl), dp(AirUiTokens.Space.Xxl + AirUiTokens.Space.Xxs), dp(AirUiTokens.Space.Xxl))
+        layoutParams = LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply {
+            setMargins(0, dp(AirUiTokens.Space.Xxl), 0, 0)
+        }
+        background = GradientDrawable().apply {
+            cornerRadius = dp(AirUiTokens.Radius.Md).toFloat()
+            setColor(colorSurfaceLight)
+            setStroke(dp(AirUiTokens.Stroke.Hairline), colorStroke)
+        }
+        addView(TextView(activity).apply {
+            setText(R.string.ui_now_playing)
+            textSize = AirUiTokens.TextSize.Tiny
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(colorAccentText)
+            setPadding(0, 0, 0, dp(AirUiTokens.Space.Sm))
+        })
+        addView(TextView(activity).apply {
+            text = media?.displayText ?: getString(R.string.ui_no_active_media_found_short)
+            textSize = AirUiTokens.TextSize.Body
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(colorTextStrong)
+            fallbackMediaText = this
+        })
+        addView(TextView(activity).apply {
+            setText(R.string.ui_no_plain_lrc_bound_to_song)
+            textSize = AirUiTokens.TextSize.Caption
+            setTextColor(colorTextMuted)
+            setPadding(0, dp(AirUiTokens.Space.Sm), 0, 0)
+        })
+    }
+
+    val viewAll = LinearLayout(activity).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.END or Gravity.CENTER_VERTICAL
+        minimumHeight = dp(AirUiTokens.Layout.IconTouchSize)
+        setPadding(0, dp(AirUiTokens.Space.Xl), 0, 0)
+        isClickable = true
+        isFocusable = true
+        enableSoftPressFeedback(AirUiTokens.Motion.StrongPressScale)
+        setOnClickListener {
+            header.closeHint()
+            uiActions.openSettingsSubPage(SettingsSubPage.SAVED_LYRICS)
+        }
+        addView(TextView(activity).apply {
+            setText(R.string.ui_view_all)
+            textSize = AirUiTokens.TextSize.Body
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(colorAccentText)
+        })
+        addView(airIconView(R.drawable.ic_air_chevron_right, colorAccentText).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(AirUiTokens.Layout.IconSize), dp(AirUiTokens.Layout.IconSize)).apply {
+                setMargins(dp(AirUiTokens.Space.Sm), 0, 0, 0)
+            }
+        })
+    }
+
+    fun renderLyricsList(state: RecentLyricsUiState) {
+        val currentItem = state.currentItem
+        val recentLyrics = state.recentLyrics
+        val previous = renderedState
+        if (previous == state) return
+
+        val otherRecentLyrics = recentLyrics.filterNot { item ->
+            when {
+                currentItem == null -> false
+                currentItem.indexKey.isNotBlank() && item.indexKey.isNotBlank() ->
+                    currentItem.indexKey == item.indexKey
+                else -> currentItem.name == item.name
+            }
+        }
+        val nextCurrentKey = currentItem?.lyricsRowKey()
+        val nextRecentKeys = otherRecentLyrics.map(LocalLyricsUiItem::lyricsRowKey)
+        val previousRecentKeys = recentRows.keys.toList()
+        val fallbackChanged = currentItem == null && previous?.currentItem == null &&
+            previous?.media?.displayText != state.media?.displayText
+        val primaryChanged = currentKey != nextCurrentKey || fallbackChanged
+        val contentChanged = previous != null && (primaryChanged || previousRecentKeys != nextRecentKeys)
+        if (contentChanged) beginLyricsCardContentTransition(cardView)
+        else if (previous != null) beginLyricsCardLayoutTransition(cardView)
+
+        val nextCurrentView = if (currentItem != null) {
+            if (currentKey == nextCurrentKey && currentView is LocalLyricsRowView) {
+                (currentView as LocalLyricsRowView).also { if (currentItemBinding != currentItem) it.bind(currentItem) }
+            } else {
+                createRow(currentItem, getString(R.string.ui_now_playing))
+            }
+        } else if (!fallbackChanged && currentKey == null && currentView is LinearLayout) {
+            fallbackMediaText?.text = state.media?.displayText ?: getString(R.string.ui_no_active_media_found_short)
+            currentView as LinearLayout
+        } else {
+            createFallback(state.media)
+        }
+        if (contentChanged && currentView !== nextCurrentView) currentView?.animate()?.cancel()
+        currentKey = nextCurrentKey
+        currentView = nextCurrentView
+        currentItemBinding = currentItem
+
+        val nextRows = LinkedHashMap<String, Pair<LocalLyricsUiItem, LocalLyricsRowView>>()
+        otherRecentLyrics.forEach { item ->
+            val key = item.lyricsRowKey()
+            val old = recentRows[key]
+            val row = old?.let { previousRow ->
+                previousRow.second.also { if (previousRow.first != item) it.bind(item) }
+            } ?: createRow(item)
+            nextRows[key] = item to row
+        }
+        recentRows = nextRows
+
+        val desiredViews = buildList {
+            add(nextCurrentView)
+            if (currentItem == null && otherRecentLyrics.isEmpty()) add(emptyHint)
+            nextRows.values.forEach { add(it.second) }
+            if (currentItem != null || recentLyrics.isNotEmpty()) add(viewAll)
+        }
+        if (viewAll in desiredViews) {
+            viewAll.isClickable = true
+            viewAll.isFocusable = true
+            viewAll.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+        }
+        for (index in 0 until listBody.childCount) {
+            val oldView = listBody.getChildAt(index)
+            if (oldView !in desiredViews) {
+                oldView.isClickable = false
+                oldView.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+            }
+        }
+        desiredViews.forEachIndexed { index, view ->
+            if (listBody.getChildAt(index) !== view) {
+                if (view.parent === listBody) listBody.removeView(view)
+                listBody.addView(view, index)
+            }
+        }
+        while (listBody.childCount > desiredViews.size) {
+            listBody.getChildAt(listBody.childCount - 1).animate().cancel()
+            listBody.removeViewAt(listBody.childCount - 1)
+        }
+        renderedState = state
+        if (contentChanged && primaryChanged && ValueAnimator.areAnimatorsEnabled()) {
+            nextCurrentView.enterLyricsCard()
+        }
+    }
+
+    fun populateRecentLyrics(showRefreshFeedback: Boolean = false) {
+        if (!showRefreshFeedback) refresh.cancel()
+
+        listBody.setTag(R.id.interaction_loading, true)
+        loadRecentLyrics(force = showRefreshFeedback) { state, readSucceeded ->
+            listBody.setTag(R.id.interaction_loading, false)
+            renderLyricsList(state)
+            if (showRefreshFeedback) refresh.complete(readSucceeded)
+        }
+    }
+
+    populateRecentLyrics()
+
+    val createdCard = card(activity) {
+        refresh.view.setOnClickListener {
+            header.closeHint()
+            refresh.start()
+            populateRecentLyrics(showRefreshFeedback = true)
+        }
+        addView(header)
+        addView(listBody)
+    }
+    cardView = createdCard
+    return RefreshableSettingsCard(
+        view = createdCard,
+        refreshContent = { populateRecentLyrics() }
+    )
+}
+
+private fun LocalLyricsUiItem.lyricsRowKey(): String = indexKey.ifBlank { "root:$name" }

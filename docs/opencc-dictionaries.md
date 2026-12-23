@@ -10,10 +10,10 @@ is included with the app.
 | `TSCharacters.txt` | Maps traditional characters to simplified characters |
 | `TSPhrases.txt` | Uses phrase context for ambiguous characters, such as 乾隆 and 瞭解 |
 | `TWVariantsRevPhrases.txt` | Preserves Taiwan variant phrases such as 著名 and 著作 |
-| `TWVariants.txt` | Supplies variant pairs that AirLyrics reverses to map 著 to 着 |
+| `TWVariants.txt` | Supplies variant pairs that DynamicLyrics reverses to map 著 to 着 |
 
-AirLyrics uses a longest-match lookup over the bundled dictionaries to reproduce OpenCC's
+DynamicLyrics uses a longest-match lookup over the bundled dictionaries to reproduce OpenCC's
 `tw2s` conversion for short lyric lines. This keeps the APK small.
 
-The conversion helps detect when a translation only changes the Chinese script. AirLyrics also
+The conversion helps detect when a translation only changes the Chinese script. DynamicLyrics also
 uses it to display lyrics in the user's selected script.

@@ -37,9 +37,9 @@ const LRCLIB_DEFAULT_RETRY_AFTER: Duration = Duration::from_secs(60);
 const LRCLIB_MAX_RETRY_AFTER: Duration = Duration::from_secs(24 * 60 * 60);
 const LRCLIB_MAX_REQUESTS: usize = 5;
 const LRCLIB_USER_AGENT: &str = concat!(
-    "AirLyrics/",
+    "DynamicLyrics/",
     env!("CARGO_PKG_VERSION"),
-    " (https://github.com/AirLyrics/AirLyrics)"
+    " (https://github.com/neco222/DynamicLyrics)"
 );
 
 static LRCLIB_CLIENT: OnceLock<Client> = OnceLock::new();
@@ -2345,8 +2345,8 @@ lines:
 
     #[test]
     fn user_agent_identifies_the_app_and_project() {
-        assert!(LRCLIB_USER_AGENT.starts_with("AirLyrics/"));
-        assert!(LRCLIB_USER_AGENT.contains("github.com/AirLyrics/AirLyrics"));
+        assert!(LRCLIB_USER_AGENT.starts_with("DynamicLyrics/"));
+        assert!(LRCLIB_USER_AGENT.contains("github.com/neco222/DynamicLyrics"));
     }
     #[tokio::test]
     async fn exact_endpoint_cannot_bypass_shared_matching_policy() {

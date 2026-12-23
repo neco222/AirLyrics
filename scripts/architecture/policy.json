@@ -1,5 +1,5 @@
 {
-  "namespace": "com.andsi.airlyrics",
+  "namespace": "jp.neco222.dynamiclyrics",
   "source_roots": [
     "app/src/main/java",
     "app/src/main/kotlin",
@@ -172,8 +172,15 @@
         }
       ]
     },
+    "discord": {
+      "allows": []
+    },
     "app": {
       "allows": [
+        {
+          "group": "discord",
+          "reason": "Connect opted-in playback and settings to the LRCHub client."
+        },
         {
           "group": "core",
           "reason": "Composition root."

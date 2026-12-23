@@ -2,12 +2,12 @@
 
 [English](LYRICS_FORMAT.md) · [简体中文](LYRICS_FORMAT.zh-CN.md)
 
-AirLyrics supports local imports of `.lrc`, `.ttml`, and `.txt` files.
+DynamicLyrics supports local imports of `.lrc`, `.ttml`, and `.txt` files.
 
 ## Plain Text (TXT)
 
-Save untimed lyrics in a UTF-8 `.txt` file. AirLyrics keeps the text and blank lines so you can
-save and edit them in the app. The floating window requires timed lyrics.
+Save untimed lyrics in a UTF-8 `.txt` file. DynamicLyrics keeps the text and blank lines so you can
+save and edit them in the app. The floating window and Bluetooth lyrics both require timed lyrics.
 
 ## Plain LRC
 
@@ -36,7 +36,7 @@ You can also put them on separate lines with the same timestamp.
 [00:12.34]I love you, I love you
 ```
 
-When several lines have the same timestamp, AirLyrics uses the first as the original and the later
+When several lines have the same timestamp, DynamicLyrics uses the first as the original and the later
 distinct lines as translations. It saves them together on one line.
 
 ## Word-by-word LRC
@@ -54,11 +54,11 @@ Put the translation on a separate line with the original lyric's line timestamp.
 [00:12.34]I love you, I love you
 ```
 
-AirLyrics stores one editable lyric type per song. To switch types from the current song's import
+DynamicLyrics stores one editable lyric type per song. To switch types from the current song's import
 screen, remove the existing lyrics first. To switch types directly, use **Import and replace** in
 **Saved lyrics**.
 
-After you import word-by-word lyrics, AirLyrics generates a plain LRC and keeps it in sync. To
+After you import word-by-word lyrics, DynamicLyrics generates a plain LRC and keeps it in sync. To
 change or remove these lyrics, edit or delete the word-by-word version.
 
 Use the word-by-word option to import LDDC's verbatim LRC or enhanced LRC. Batch import detects both
@@ -70,14 +70,14 @@ forms automatically.
 ```
 
 Both examples encode the same lyric line. Keep the final end timestamp in square-tag verbatim LRC.
-AirLyrics preserves pauses and millisecond timing.
+DynamicLyrics preserves pauses and millisecond timing.
 
-When lines share a start time, put the original first, then translations and romanization. AirLyrics
+When lines share a start time, put the original first, then translations and romanization. DynamicLyrics
 merges translations and romanization into the plain lyrics.
 
 ## TTML
 
-AirLyrics imports the TTML fields listed in this guide, including some timing and translation
+DynamicLyrics imports the TTML fields listed in this guide, including some timing and translation
 fields used by Apple Music and AMLL.
 
 Line-timed TTML puts timing on each `<p>`:
@@ -115,7 +115,7 @@ translations linked to lyric lines by `itunes:key`.
 - Use **Word-by-word lyrics** when every valid lyric line has timed `<span>` elements. For
   line-timed or mixed-timing TTML, use **Lyrics**.
 
-AirLyrics stores editable lyrics separately from the source TTML. It omits styling and complex
+DynamicLyrics stores editable lyrics separately from the source TTML. It omits styling and complex
 multi-voice presentation data.
 
 ## Compatible LRC Variants
@@ -129,7 +129,7 @@ These common variants are also supported:
 [00:12.34][00:15.60]Repeated lyric
 ```
 
-AirLyrics also tries to read compact LRC exported by some tools.
+DynamicLyrics also tries to read compact LRC exported by some tools.
 
 ```lrc
 [00:00:58]Line A[00:01:20]Line B[00:02:18]Line C
@@ -149,7 +149,7 @@ For hand edits, first expand compact lyrics to one timestamp per line.
 | Line-timed TTML | Supported | Not supported |
 | Word-timed TTML | Supported, flattened to lines | Supported |
 | Mixed line- and word-timed TTML | Supported | Not supported; every valid lyric line needs word timing |
-| AirLyrics word-timing JSON | Not supported | Compatible; see the structure below |
+| Word-timing JSON (AirLyrics format) | Not supported | Compatible; see the structure below |
 
 Use `.txt` for untimed text, `.lrc` for LRC, and `.ttml` for TTML. When the filename and type are inconclusive, the app tries to detect the contents. It does not convert unrelated formats automatically.
 
@@ -183,7 +183,7 @@ Plain LRC also supports these forms:
 | Empty lyric line | `[00:12.34]`: preserved as an empty timed line in plain lyrics |
 | Metadata | Separate tags such as `[ar:Artist]`, `[ti:Title]`, `[al:Album]` and `[by:Creator]` are retained |
 
-AirLyrics retains `[offset:…]` as metadata. Use **Lyrics offset** in the app to shift timing. A
+DynamicLyrics retains `[offset:…]` as metadata. Use **Lyrics offset** in the app to shift timing. A
 credit line such as `Lyrics: A / B` stays together. Include at least one timed line with lyric text, and give every nonempty lyric line a timestamp.
 
 Additional word-timed LRC rules:
@@ -247,7 +247,7 @@ Place **inline translations** inside the lyric line using `ttm:role="x-translati
 
 Inline and head translations can be combined, with duplicate text removed. Background vocals (`x-bg`), romanization (`x-roman`) and ruby readings are ignored, leaving the main lyrics; separate vocal tracks are not provided. DTDs, external entities, nested `<p>` elements and nested timed `<span>` elements are not supported.
 
-### AirLyrics Word-Timing JSON (Compatibility Format)
+### Word-Timing JSON (AirLyrics Compatibility Format)
 
 Use **Word-by-word lyrics** to import JSON in this compatibility format. For new files, use LRC or TTML.
 

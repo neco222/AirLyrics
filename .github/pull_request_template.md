@@ -1,9 +1,11 @@
-<!-- See /docs/CONTRIBUTING.md before submitting. -->
+<!-- 開発手順は docs/CONTRIBUTING.md と docs/CONTRIBUTING.zh-CN.md を参照してください。 -->
 
-## Summary
+## 変更内容と目的
 
-<!-- What changed and why? Add screenshots or recordings for visible changes if useful. -->
+<!-- DynamicLyrics の何を、なぜ変更したかを書いてください。関連する Issue があればリンクしてください。 -->
 
-## Testing
+## 確認したこと
 
-<!-- What did you run or check? If not tested, say why. -->
+<!-- 実行したテストや確認した環境、結果を書いてください。端末や Bluetooth 受信機での確認と自動テストの結果を分け、未確認の点も記載してください。 -->
+
+<!-- スクリーンショットやログから、個人情報、認証情報、機器のアドレスを削除してください。 -->

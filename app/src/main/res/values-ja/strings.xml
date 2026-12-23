@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">AirLyrics</string>
+    <string name="app_name">DynamicLyrics</string>
     <string name="local_source_cache_provider">キャッシュ · %1$s</string>
     <string name="lyrics_word_by_word_format_invalid_lines">形式が正しくない行があります（行番号 %1$s%2$s）。\n\n行の時刻は [00:12.34]、単語の時刻は &lt;00:12.34&gt; で指定してください。翻訳行には [00:12.34] だけを付けてください。</string>
     <string name="lyrics_lookup_failed">%1$s での検索に失敗しました</string>
@@ -23,9 +23,9 @@
     <string name="provider_netease_compact">NetEase</string>
     <string name="ui_title_subtitle">%1$s\n%2$s</string>
     <string name="ui_about">アプリ情報</string>
-    <string name="ui_active_players">利用可能なプレーヤー</string>
+    <string name="ui_active_players">検出したプレーヤー</string>
     <string name="ui_adjustment_mode">調整モード</string>
-    <string name="ui_airlyrics_floating_lyrics">AirLyrics フローティング歌詞</string>
+    <string name="ui_dynamiclyrics_floating_lyrics">DynamicLyrics フローティング歌詞</string>
     <string name="ui_alignment">文字揃え</string>
     <string name="ui_all_local_lyrics_removed">この曲のローカル歌詞をすべて削除しました</string>
     <string name="ui_android_10_required">Android 10 以降が必要です</string>
@@ -224,7 +224,7 @@
     <string name="ui_media_no_player">プレーヤーが見つかりません</string>
     <string name="ui_media_no_music">まだ音楽が検出されていません</string>
     <string name="ui_media_enable_notif_access">通知へのアクセスを許可</string>
-    <string name="ui_no_media_source_status">プレーヤー未選択</string>
+    <string name="ui_no_media_source_status">再生を待っています</string>
     <string name="ui_no_offset">調整なし</string>
     <string name="ui_no_plain_lrc_bound_to_song">この曲に通常の歌詞はありません</string>
     <string name="ui_no_plain_lrc">通常の歌詞なし</string>
@@ -283,7 +283,7 @@
     <string name="ui_lyrics_import_formats">歌詞（.lrc / .ttml / .txt）</string>
     <string name="ui_lyrics_format_lrc_guide_body">通常の LRC\n[00:12.34]歌詞の原文 / 翻訳\n[00:12.34]歌詞の原文\n[00:12.34]翻訳\n\n単語単位の LRC\n[00:12.34]&lt;00:12.34&gt;青い&lt;00:12.50&gt;空\n[00:12.34]翻訳</string>
     <string name="ui_lyrics_format_ttml_guide_body">行単位の TTML\n&lt;p begin=\"00:12.340\" end=\"00:15.600\"&gt;歌詞&lt;/p&gt;\n\n単語単位の TTML\n&lt;p begin=\"00:15.600\" end=\"00:18.000\"&gt;&lt;span begin=\"00:15.600\" end=\"00:18.000\"&gt;歌詞&lt;/span&gt;&lt;/p&gt;</string>
-    <string name="ui_manage_lyrics_select_player_hint">曲を再生してから、「メディア」で歌詞を同期するプレーヤーを選んでください</string>
+    <string name="ui_manage_lyrics_select_player_hint">「メディア」でシステムをオンにして、曲を再生してください。</string>
     <string name="ui_playback_error">再生エラー</string>
     <string name="ui_playing">再生中</string>
     <string name="ui_please_choose_a_plain_lrc_lyrics_file">.lrc、.ttml、.txt のいずれかのファイルを選んでください</string>
@@ -292,7 +292,7 @@
     <string name="ui_importing_lyrics">歌詞をインポート中…</string>
     <string name="ui_lrc_file_too_large">30 MB未満の歌詞ファイルを選んでください</string>
     <string name="ui_loading">読み込み中…</string>
-    <string name="ui_please_play_and_select_a_song_first">先に曲を再生し、そのプレーヤーを選んでください</string>
+    <string name="ui_please_play_and_select_a_song_first">システムをオンにして曲を再生してください。</string>
     <string name="ui_prev_current_next">前の行＋現在の行＋次の行</string>
     <string name="ui_previous_current">前の行＋現在の行</string>
     <string name="ui_previous_lyric_preview">これは前の歌詞プレビューです</string>
@@ -366,7 +366,7 @@
     <string name="ui_skipping_previous">前の曲に移動中</string>
     <string name="ui_skipping_queue">キュー内の曲に移動中</string>
     <string name="ui_soft_fade">なめらかなフェード</string>
-    <string name="ui_lyrics_settings_summary">歌詞の取得元、保存先、ローカル歌詞の管理</string>
+    <string name="ui_lyrics_settings_summary">取得元と保存先、歌詞の管理</string>
     <string name="ui_stopped">停止中</string>
     <string name="ui_switch_animation">歌詞の切り替えアニメーション</string>
     <string name="ui_interlude_animation">間奏のアニメーション</string>
@@ -402,11 +402,11 @@
     <string name="ui_word_by_word_overwrite_message">単語単位の歌詞を上書きし、通常の歌詞を作り直します</string>
     <string name="ui_overwrite_plain_lyrics_msg">保存されている通常の歌詞を上書きします</string>
     <string name="ui_status_popups_mute">ステータスのポップアップを非表示にする</string>
-    <string name="ui_bluetooth_lyrics">Bluetoothに歌詞を送信</string>
-    <string name="ui_bluetooth_lyrics_hint">「メディア」でApple Musicを選び、歌詞表示をオンにしてください。選んだ機器1台だけで再生中に、曲名欄に歌詞、アーティスト欄に「曲名・アーティスト名」を表示します。Androidの曲情報を使うため、ロック画面や他の機器にも歌詞が表示されることがあります。</string>
+    <string name="ui_bluetooth_lyrics">Bluetoothに歌詞を表示</string>
+    <string name="ui_bluetooth_lyrics_hint">Apple Musicの再生中、接続先の曲名欄に歌詞を表示します。ロック画面にも表示されることがあります。</string>
     <string name="ui_bluetooth_allow">ペアリング済みの機器へのアクセスを許可</string>
     <string name="ui_bluetooth_no_devices">Bluetoothをオンにして、オーディオ機器をペアリングしてください。</string>
-    <string name="ui_bluetooth_devices">歌詞を送る機器を選択</string>
+    <string name="ui_bluetooth_devices">ペアリング済みの機器</string>
     <string name="ui_bluetooth_permission_denied">アプリの権限で「付近のデバイス」を許可してください。</string>
     <string name="ui_translation_only">翻訳のみ</string>
     <string name="ui_unknown_artist">不明なアーティスト</string>
@@ -464,7 +464,7 @@
     <string name="ui_apple_login">Apple Music にサインイン</string>
     <string name="ui_apple_verify">サインインを確認</string>
     <string name="ui_apple_logout">サインアウト</string>
-    <string name="ui_apple_logout_confirm">AirLyrics 内で Apple Music からサインアウトしますか？</string>
+    <string name="ui_apple_logout_confirm">DynamicLyrics 内で Apple Music からサインアウトしますか？</string>
     <string name="ui_apple_failed">失敗しました（%1$s）</string>
     <string name="ui_apple_verifying">確認中…</string>
     <string name="ui_apple_login_not_found">サインインを完了してから、もう一度お試しください。</string>
@@ -621,4 +621,38 @@
     <string name="media_rule_help">曲名とアーティスト名が正しければ、この画面を閉じてください。</string>
     <string name="media_rule_alternatives">曲情報が違う場合は正しい候補を選んでください</string>
     <string name="media_rule_confirm">今後も %1$s の曲にこの形式を使いますか？</string>
+
+    <string name="ui_media_auto_selection">システムを有効にする</string>
+    <string name="ui_media_detection_enabled_hint">オン · 再生中の曲を自動認識して歌詞を同期します</string>
+    <string name="ui_media_detection_disabled_hint">オフ · 曲の認識、歌詞の同期、外部送信を停止中</string>
+
+    <string name="ui_bluetooth_block_list">ブラックリスト</string>
+    <string name="ui_bluetooth_allow_list">ホワイトリスト</string>
+    <string name="ui_bluetooth_block_list_hint">初期状態では全機器に送信します。除外した機器が1台でも接続中なら、すべての送信先で停止します。</string>
+    <string name="ui_bluetooth_allow_list_hint">選んだ機器だけに送信します。未選択の機器が1台でも接続中なら、すべての送信先で停止します。</string>
+
+    <string name="ui_discord_title">Discord</string>
+    <string name="ui_discord_summary">LRCHub経由で再生中の曲を共有</string>
+    <string name="ui_discord_setup">LRCHubのマイページで「Discordに連携する」を選んで追加認可を済ませ、Discordのアクティビティ共有をオンにしてください。表示テンプレートもマイページで編集できます。</string>
+    <string name="ui_discord_my_page">LRCHubのマイページを開く</string>
+    <string name="ui_discord_token">復活の呪文</string>
+    <string name="ui_discord_token_saved">復活の呪文は保存済みです</string>
+    <string name="ui_discord_token_locked">保存済みの復活の呪文を変更・削除するには、先に共有をオフにしてください。</string>
+    <string name="ui_discord_save_hint">保存時にLRCHubとの接続を確認します。共有はオフのままです。</string>
+    <string name="ui_discord_remove_confirm">この端末に保存した復活の呪文を削除しますか？</string>
+    <string name="ui_discord_check">接続を確認</string>
+    <string name="ui_discord_disclosure">共有をオンにすると、曲名、アーティスト、アルバム、曲の長さ、再生位置、再生状態、現在の歌詞1行、ジャケット画像をLRCHubに送信します。ジャケット画像は公開URLを知っている人なら誰でも24時間閲覧できます。</string>
+    <string name="ui_discord_enable">Discordで共有</string>
+    <string name="ui_discord_independent">フローティング歌詞を非表示にしても共有は続きます。</string>
+    <string name="ui_discord_system_wait">システム全体がオフのため待機中</string>
+    <string name="ui_discord_idle">停止中</string>
+    <string name="ui_discord_checking">接続を確認中…</string>
+    <string name="ui_discord_ready">連携済み・待機中</string>
+    <string name="ui_discord_sending">送信済み・反映を確認中</string>
+    <string name="ui_discord_updated">Discordへの反映を確認済み</string>
+    <string name="ui_discord_authorization">LRCHubのマイページでDiscordの追加認可が必要です</string>
+    <string name="ui_discord_invalid">復活の呪文が無効です</string>
+    <string name="ui_discord_connection_error">LRCHubに接続できませんでした</string>
+    <string name="ui_discord_storage_error">復活の呪文を保存または読み込めませんでした</string>
+    <string name="ui_discord_worker_error">Discordのアクティビティを更新できませんでした</string>
 </resources>

@@ -29,7 +29,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     } else {
         fs::read_to_string(input)?
     };
-    let (native, sidecar) = airlyrics_lyrics::audit_apple_ttml(&ttml);
+    let (native, sidecar) = dynamiclyrics_lyrics::audit_apple_ttml(&ttml);
     let payload = serde_json::to_string_pretty(&native)?;
     if let Some(path) = output {
         fs::write(path, payload)?;

@@ -25,8 +25,8 @@ class AppleLyricsFetchTest(unittest.TestCase):
         self.media = self.root / 'media-token.txt'
         self.media.write_text('synthetic-media-token\n', encoding='utf-8')
         environment = patch.dict(os.environ, {
-            'AIRLYRICS_APPLE_INDEX_JS': '',
-            'AIRLYRICS_APPLE_MEDIA_TOKEN_FILE': '',
+            'DYNAMICLYRICS_APPLE_INDEX_JS': '',
+            'DYNAMICLYRICS_APPLE_MEDIA_TOKEN_FILE': '',
         })
         environment.start()
         self.addCleanup(environment.stop)
@@ -51,15 +51,15 @@ class AppleLyricsFetchTest(unittest.TestCase):
 
     def test_file_paths_can_be_supplied_by_environment(self):
         with patch.dict(os.environ, {
-            'AIRLYRICS_APPLE_INDEX_JS': str(self.index),
-            'AIRLYRICS_APPLE_MEDIA_TOKEN_FILE': str(self.media),
+            'DYNAMICLYRICS_APPLE_INDEX_JS': str(self.index),
+            'DYNAMICLYRICS_APPLE_MEDIA_TOKEN_FILE': str(self.media),
         }):
             self.check_fetch([])
 
     def test_explicit_paths_override_environment(self):
         with patch.dict(os.environ, {
-            'AIRLYRICS_APPLE_INDEX_JS': str(self.root / 'unused-script'),
-            'AIRLYRICS_APPLE_MEDIA_TOKEN_FILE': str(self.root / 'unused-token'),
+            'DYNAMICLYRICS_APPLE_INDEX_JS': str(self.root / 'unused-script'),
+            'DYNAMICLYRICS_APPLE_MEDIA_TOKEN_FILE': str(self.root / 'unused-token'),
         }):
             self.check_fetch(['--index-js', str(self.index), '--media-token-file', str(self.media)])
 

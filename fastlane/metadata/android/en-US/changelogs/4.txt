@@ -1,7 +1,0 @@
-v1.0.3
-
-• Recognize same-timestamp original/translated lines in normal LRC import.
-• Use same-timestamp translations when word-by-word lyrics generate normal lyrics.
-• Update lyrics format docs and README for stable maintenance.
-• Fix floating settings refreshes while using sliders or color controls.
-• Reduce flicker when refreshing current lyrics and recent local lyrics.

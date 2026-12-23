@@ -24,10 +24,10 @@ DEFAULT_RESOURCE_CJK_ALLOWLIST = {
 
 # Input aliases and parser vocabulary are external-data contracts, not UI copy.
 CJK_LITERAL_ALLOWLIST = {
-    'app/src/main/java/com/andsi/airlyrics/i18n/lyrics/LyricsText.kt': {
+    'app/src/main/java/jp/neco222/dynamiclyrics/i18n/lyrics/LyricsText.kt': {
         '网易云歌词', '网易云音乐',
     },
-    'app/src/main/java/com/andsi/airlyrics/lyrics/parser/LrcParser.kt': {
+    'app/src/main/java/jp/neco222/dynamiclyrics/lyrics/parser/LrcParser.kt': {
         '作词|作詞|填词|作曲|',
         '编曲|編曲|译词|翻译|翻訳|',
         '作词人|作詞家|作曲人|制作人|',
