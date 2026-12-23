@@ -43,6 +43,7 @@ internal class BluetoothLyricsRelay(
         refresh()
     }
     private val retry = Runnable { refresh() }
+    private val expireTransition = Runnable { stopPublishing() }
     private var attempts = 0
     private var routes: BluetoothLyricsRoutes? = null
     private var session: BluetoothLyricsSession? = null
@@ -114,9 +115,25 @@ internal class BluetoothLyricsRelay(
             // Take the artwork and the song identity from the same snapshot across rapid skips.
             val snapshot = source.metadata ?: return stopPublishing()
             val media = CurrentMediaReader.currentMediaFromController(source, playback, snapshot) ?: return stopPublishing()
-            if (!canPublish(currentMedia, media, source.playbackInfo?.playbackType, playback.state) ||
-                (!media.isPlaying && (!continuing || publishedOutputs != outputs))
-            ) return stopPublishing()
+            val type = source.playbackInfo?.playbackType
+            val sameOutput = continuing && publishedOutputs == outputs
+            if (!media.isPlaying && !sameOutput) return stopPublishing()
+            if (!canPublish(currentMedia, media, type, playback.state)) {
+                // A skip can update the player's track before the notification observer runs.
+                // Removing the session here would also remove queued button presses. Keep its
+                // controls only for the exact same validated player and physical outputs.
+                if (!sameOutput || !output.isPublishingTo(devices) || !eligibleSource(media, type, playback.state)) {
+                    return stopPublishing()
+                }
+                if (output.clearTrack()) {
+                    clock.reset()
+                    artwork.clear()
+                    handler.postDelayed(expireTransition, 1_000L)
+                    onPublicationChanged()
+                }
+                return
+            }
+            handler.removeCallbacks(expireTransition)
             if (song != publishedSong) {
                 clock.reset()
                 artwork.clear()
@@ -163,6 +180,7 @@ internal class BluetoothLyricsRelay(
 
     private fun stopPublishing() {
         handler.removeCallbacks(retry)
+        handler.removeCallbacks(expireTransition)
         artwork.clear()
         attempts = 0
         session?.close()
@@ -207,8 +225,11 @@ internal class BluetoothLyricsRelay(
             live: CurrentMediaInfo,
             playbackType: Int?,
             state: Int?,
-        ): Boolean = displayed.sourcePackage == APPLE_MUSIC && live.sourcePackage == APPLE_MUSIC &&
-            !live.isEmpty && displayed.playbackLyricsKey() == live.playbackLyricsKey() &&
+        ): Boolean = displayed.sourcePackage == APPLE_MUSIC && eligibleSource(live, playbackType, state) &&
+            displayed.playbackLyricsKey() == live.playbackLyricsKey()
+
+        private fun eligibleSource(live: CurrentMediaInfo, playbackType: Int?, state: Int?): Boolean =
+            live.sourcePackage == APPLE_MUSIC && !live.isEmpty &&
             playbackType == MediaController.PlaybackInfo.PLAYBACK_TYPE_LOCAL &&
             (state == PlaybackState.STATE_PLAYING || state == PlaybackState.STATE_PAUSED)
     }

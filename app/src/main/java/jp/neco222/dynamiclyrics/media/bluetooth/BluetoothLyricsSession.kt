@@ -44,6 +44,21 @@ internal class BluetoothLyricsSession(
     private var itemId = 0L
     val isPublished: Boolean get() = proxy?.isActive == true
 
+    fun isPublishingTo(devices: List<AudioDeviceInfo>): Boolean =
+        isPublished && outputIds.isNotEmpty() && outputIds == devices.map { it.id }.toSet()
+
+    /** Drop the previous song without discarding media keys waiting on the main looper. */
+    fun clearTrack(): Boolean {
+        val session = proxy ?: return false
+        if (metadata == null) return false
+        controls?.observePlayback(null, songChanged = true)
+        metadata = null
+        rejectedArtwork = null
+        session.setMetadata(null)
+        session.setQueue(null)
+        return true
+    }
+
     fun ownsMediaKeys(): Boolean {
         val token = proxy?.sessionToken ?: return false
         if (Build.VERSION.SDK_INT < 33) return false
