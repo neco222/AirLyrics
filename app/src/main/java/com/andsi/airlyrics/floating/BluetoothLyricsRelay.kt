@@ -7,6 +7,7 @@ import android.media.session.PlaybackState
 import android.os.Build
 import android.os.SystemClock
 import com.andsi.airlyrics.media.CurrentMediaReader
+import com.andsi.airlyrics.media.bluetooth.BluetoothArtworkLoader
 import com.andsi.airlyrics.media.bluetooth.BluetoothLyricsRoutes
 import com.andsi.airlyrics.media.bluetooth.BluetoothLyricsSession
 import com.andsi.airlyrics.media.model.CurrentMediaInfo
@@ -32,6 +33,7 @@ internal class BluetoothLyricsRelay(private val service: FloatingLyricsService) 
     private var wasPlaying = false
     private var checkPriorityAfter: Long? = null
     private val clock = BluetoothPlaybackClock()
+    private val artwork = BluetoothArtworkLoader(service.applicationContext, onReady = ::refresh)
 
     private fun selectedDevices() = if (BluetoothLyricsStore.isEnabled(service)) {
         BluetoothLyricsStore.selectedDevices(service)
@@ -80,15 +82,21 @@ internal class BluetoothLyricsRelay(private val service: FloatingLyricsService) 
             // Audio setup can cross a timestamp or track boundary. Read one final player
             // snapshot for the text, the deadline and the state exposed to Android.
             val playback = source.playbackState ?: return stopPublishing()
-            val media = CurrentMediaReader.currentMediaFromController(source, playback) ?: return stopPublishing()
+            // Take the artwork and the song identity from the same snapshot across rapid skips.
+            val snapshot = source.metadata ?: return stopPublishing()
+            val media = CurrentMediaReader.currentMediaFromController(source, playback, snapshot) ?: return stopPublishing()
             if (!canPublish(service.currentMedia, media, source.playbackInfo?.playbackType, playback.state) ||
                 (!media.isPlaying && !continuing)
             ) return stopPublishing()
-            if (song != publishedSong) clock.reset()
+            if (song != publishedSong) {
+                clock.reset()
+                artwork.clear()
+            }
+            val cover = artwork.current(snapshot)
             val now = SystemClock.elapsedRealtime()
             val position = clock.sample(playback, now)
             val frame = position?.let { service.renderer.bluetoothFrame(it) }
-            output.publish(source, media.copy(positionMs = position ?: 0L), frame?.line, playback)
+            output.publish(source, media.copy(positionMs = position ?: 0L), frame?.line, playback, cover)
             if (!output.isPublished) return stopPublishing()
             if (media.isPlaying && (!wasPlaying || song != publishedSong)) checkPriorityAfter = now + 1_000L
             publishedAddress = address
@@ -122,6 +130,7 @@ internal class BluetoothLyricsRelay(private val service: FloatingLyricsService) 
 
     private fun stopPublishing() {
         service.syncHandler.removeCallbacks(retry)
+        artwork.clear()
         attempts = 0
         session?.close()
         session = null
@@ -142,6 +151,7 @@ internal class BluetoothLyricsRelay(private val service: FloatingLyricsService) 
     override fun close() {
         observation.close()
         stop()
+        artwork.close()
     }
 
     companion object {

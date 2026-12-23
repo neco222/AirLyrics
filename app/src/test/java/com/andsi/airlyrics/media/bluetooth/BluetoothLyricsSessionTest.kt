@@ -1,6 +1,7 @@
 package com.andsi.airlyrics.media.bluetooth
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.media.AudioDeviceInfo
 import android.media.AudioTrack
 import android.media.MediaMetadata
@@ -20,9 +21,14 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.Implementation
+import org.robolectric.annotation.Implements
 import org.robolectric.annotation.LooperMode
+import org.robolectric.shadow.api.Shadow
 import org.robolectric.shadows.AudioDeviceInfoBuilder
 import org.robolectric.shadows.ShadowAudioTrack
+import org.robolectric.shadows.ShadowMediaSession
 import org.robolectric.util.ReflectionHelpers
 
 @RunWith(RobolectricTestRunner::class)
@@ -70,6 +76,111 @@ class BluetoothLyricsSessionTest {
     }
 
     @Test
+    fun artworkIsSharedByBothMetadataKeysAndQueueEvenWithAnEmptyTitle() {
+        val cover = Bitmap.createBitmap(16, 16, Bitmap.Config.ARGB_8888)
+        val line = BluetoothLyricsMetadata.from(media, null, cover)
+        val metadata = line.asMetadata(5)
+        val description = line.asQueueItem(5).description
+        assertSame(cover, metadata.getBitmap(MediaMetadata.METADATA_KEY_ART))
+        assertSame(cover, metadata.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART))
+        assertSame(cover, description.iconBitmap)
+        assertEquals("", metadata.getString(MediaMetadata.METADATA_KEY_TITLE))
+        assertEquals("", description.title)
+        assertEquals("曲名・アーティスト名", description.subtitle)
+
+        cover.recycle()
+        for (missing in listOf(null, cover)) {
+            val textOnly = BluetoothLyricsMetadata.from(media, "第一行", missing)
+            val data = textOnly.asMetadata(6)
+            assertFalse(data.containsKey(MediaMetadata.METADATA_KEY_ART))
+            assertFalse(data.containsKey(MediaMetadata.METADATA_KEY_ALBUM_ART))
+            assertNull(textOnly.asQueueItem(6).description.iconBitmap)
+            assertEquals("第一行", data.getString(MediaMetadata.METADATA_KEY_TITLE))
+        }
+    }
+
+    @Test
+    fun lateArtworkReplacementAndRemovalUpdateTheSameLineOnlyOncePerChange() {
+        val session = BluetoothLyricsSession(context) {}
+        val apple = MediaSession(context, "apple")
+        val controller = MediaController(context, apple.sessionToken)
+        shadowOf(controller).setPackageName(media.sourcePackage)
+        val first = Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888)
+        val second = Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888)
+        fun publish(cover: Bitmap?): Long {
+            session.publish(controller, media, "第一行", artwork = cover)
+            val item = ReflectionHelpers.getField<BluetoothLyricsMetadata>(session, "metadata")
+            assertSame(cover, item.artwork)
+            return ReflectionHelpers.getField<PlaybackState>(session, "playback").activeQueueItemId
+        }
+        try {
+            assertTrue(session.startAudio())
+            val initial = publish(null)
+            assertEquals(initial + 1, publish(first))
+            assertEquals(initial + 1, publish(first))
+            assertEquals(initial + 2, publish(second))
+            assertEquals(initial + 3, publish(null))
+            assertEquals(initial + 3, publish(null))
+        } finally {
+            session.close()
+            apple.release()
+        }
+    }
+
+    @Implements(MediaSession::class)
+    class RejectingQueue : ShadowMediaSession() {
+        val writes = mutableListOf<MediaMetadata>()
+        var acceptedItem: MediaSession.QueueItem? = null
+
+        @Implementation
+        protected fun setMetadata(metadata: MediaMetadata?) {
+            if (metadata != null) writes.add(metadata)
+        }
+
+        @Implementation
+        protected fun setQueue(queue: List<MediaSession.QueueItem>?) {
+            val item = queue?.singleOrNull()
+            require(item?.description?.iconBitmap == null)
+            acceptedItem = item
+        }
+    }
+
+    @Test
+    @Config(shadows = [RejectingQueue::class])
+    fun failureWritingTheQueueIconRetriesBothTextFieldsAndKeepsPlaybackActive() {
+        val session = BluetoothLyricsSession(context) {}
+        val apple = MediaSession(context, "apple")
+        val controller = MediaController(context, apple.sessionToken)
+        shadowOf(controller).setPackageName(media.sourcePackage)
+        val cover = Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888)
+        try {
+            assertTrue(session.startAudio())
+            session.publish(controller, media, "第一行", artwork = cover)
+            assertTrue(session.isPublished)
+            val proxy = ReflectionHelpers.getField<MediaSession>(session, "proxy")
+            val output = Shadow.extract<RejectingQueue>(proxy)
+            assertEquals(2, output.writes.size)
+            assertTrue(output.writes.first().containsKey(MediaMetadata.METADATA_KEY_ART))
+            val retry = output.writes.last()
+            assertFalse(retry.containsKey(MediaMetadata.METADATA_KEY_ART))
+            assertFalse(retry.containsKey(MediaMetadata.METADATA_KEY_ALBUM_ART))
+            assertEquals("第一行", retry.getString(MediaMetadata.METADATA_KEY_TITLE))
+            val item = requireNotNull(output.acceptedItem)
+            assertEquals(item.description.mediaId, retry.getString(MediaMetadata.METADATA_KEY_MEDIA_ID))
+            assertEquals("第一行", item.description.title)
+            assertNull(item.description.iconBitmap)
+            session.publish(controller, media, "第一行", artwork = cover)
+            assertEquals(2, output.writes.size)
+            session.publish(controller, media, "第二行", artwork = cover)
+            assertEquals(3, output.writes.size)
+            assertEquals("第二行", output.acceptedItem?.description?.title)
+        } finally {
+            session.close()
+            apple.release()
+        }
+    }
+
+    @Test
     fun ticksAndPauseKeepMetadataStableUntilAnotherLineOrSong() {
         val line = BluetoothLyricsMetadata.from(media, "第一行")
         val paused = media.copy(positionMs = 4_000, isPlaying = false, snapshotSequence = 20)
@@ -79,7 +190,7 @@ class BluetoothLyricsSessionTest {
     }
 
     @Test
-    fun playbackMirrorsPositionSpeedAndSupportedControlsWithoutClaimingOtherActions() {
+    fun playbackRetainsBasicButtonsAndOnlyMirrorsSupportedOptionalActions() {
         val actions = PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_PLAY_PAUSE or
             PlaybackState.ACTION_SEEK_TO or PlaybackState.ACTION_SKIP_TO_NEXT
         val source = PlaybackState.Builder()
@@ -91,7 +202,7 @@ class BluetoothLyricsSessionTest {
         assertEquals(5L, playing.activeQueueItemId)
         assertEquals(media.positionMs, playing.position)
         assertEquals(1.25f, playing.playbackSpeed, 0f)
-        assertEquals(actions, playing.actions)
+        assertEquals(BLUETOOTH_TRANSPORT_ACTIONS or PlaybackState.ACTION_SEEK_TO, playing.actions)
         val paused = bluetoothPlaybackState(media.copy(isPlaying = false, positionMs = 9_500), source, 5)
         assertEquals(PlaybackState.STATE_PAUSED, paused.state)
         assertEquals(9_500L, paused.position)
@@ -150,13 +261,13 @@ class BluetoothLyricsSessionTest {
             shadowOf(controller).setPlaybackState(newer)
             assertTrue(session.startAudio())
             session.publish(controller, media, "第一行", sourceState = snapshot)
-            assertEquals(snapshot.actions, playback().actions)
+            assertEquals(BLUETOOTH_TRANSPORT_ACTIONS or snapshot.actions, playback().actions)
             assertEquals(snapshot.playbackSpeed, playback().playbackSpeed, 0f)
             session.publish(controller, media, "第一行", sourceState = null)
-            assertEquals(0L, playback().actions)
+            assertEquals(BLUETOOTH_TRANSPORT_ACTIONS, playback().actions)
             assertEquals(1f, playback().playbackSpeed, 0f)
             session.publish(controller, media, "第一行")
-            assertEquals(newer.actions, playback().actions)
+            assertEquals(BLUETOOTH_TRANSPORT_ACTIONS, playback().actions)
             assertEquals(newer.playbackSpeed, playback().playbackSpeed, 0f)
         } finally {
             session.close()

@@ -74,9 +74,10 @@ object CurrentMediaReader {
 
     fun currentMediaFromController(
         controller: MediaController,
-        state: PlaybackState? = controller.playbackState
+        state: PlaybackState? = controller.playbackState,
+        metadata: MediaMetadata? = controller.metadata
     ): CurrentMediaInfo? {
-        return controller.toCurrentMediaInfo(state)
+        return controller.toCurrentMediaInfo(state, metadata)
     }
 
     private fun MediaController.toCandidate(): ControllerCandidate<MediaController> {
@@ -123,8 +124,11 @@ object CurrentMediaReader {
             ?: usableCandidates.firstOrNull()
     }
 
-    fun MediaController.toCurrentMediaInfo(state: PlaybackState? = playbackState): CurrentMediaInfo? {
-        val metadata = this.metadata ?: return null
+    fun MediaController.toCurrentMediaInfo(
+        state: PlaybackState? = playbackState,
+        metadata: MediaMetadata? = this.metadata
+    ): CurrentMediaInfo? {
+        metadata ?: return null
         var ruleFallback = false
         val song = resolveMediaSongMetadata(packageName, metadata) { ruleFallback = true }
         val title = song.title.orEmpty().trim()

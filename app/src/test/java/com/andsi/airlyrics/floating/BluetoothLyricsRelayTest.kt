@@ -7,6 +7,9 @@ import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothProfile
 import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Color
 import android.media.AudioAttributes
 import android.media.AudioDeviceInfo
 import android.media.MediaMetadata
@@ -16,6 +19,7 @@ import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
 import android.os.Bundle
 import android.os.Looper
+import android.view.KeyEvent
 import com.andsi.airlyrics.media.CurrentMediaReader
 import com.andsi.airlyrics.media.MediaSourceStore
 import com.andsi.airlyrics.media.bluetooth.BluetoothLyricsMetadata
@@ -23,9 +27,11 @@ import com.andsi.airlyrics.media.bluetooth.BluetoothLyricsSession
 import com.andsi.airlyrics.media.model.CurrentMediaInfo
 import com.andsi.airlyrics.settings.store.BluetoothLyricsStore
 import com.andsi.airlyrics.settings.store.QuickFloatingStore
+import com.andsi.airlyrics.testutil.awaitUiCondition
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -167,8 +173,9 @@ class BluetoothLyricsRelayTest {
         val controller = MediaController(app, source.sessionToken)
         val input = shadowOf(controller)
         input.setPackageName(apple)
-        input.setMetadata(MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE, "Song")
-            .putString(MediaMetadata.METADATA_KEY_ARTIST, "Artist").build())
+        val track = MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE, "Song")
+            .putString(MediaMetadata.METADATA_KEY_ARTIST, "Artist").build()
+        input.setMetadata(track)
         input.setPlaybackInfo(PlaybackInfoBuilder.newBuilder()
             .setVolumeType(MediaController.PlaybackInfo.PLAYBACK_TYPE_LOCAL)
             .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).build()).build())
@@ -184,6 +191,16 @@ class BluetoothLyricsRelayTest {
             val session = ReflectionHelpers.getField<BluetoothLyricsSession?>(service.bluetoothLyrics, "session")
             return session?.let { ReflectionHelpers.getField(it, "metadata") }
         }
+        fun remoteKey(code: Int) {
+            val session = ReflectionHelpers.getField<BluetoothLyricsSession>(service.bluetoothLyrics, "session")
+            val proxy = ReflectionHelpers.getField<MediaSession>(session, "proxy")
+            val handler = ReflectionHelpers.getField<Any>(proxy, "mCallback")
+            val callback = ReflectionHelpers.getField<MediaSession.Callback>(handler, "mCallback")
+            for (action in listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) {
+                assertTrue(callback.onMediaButtonEvent(Intent(Intent.ACTION_MEDIA_BUTTON)
+                    .putExtra(Intent.EXTRA_KEY_EVENT, KeyEvent(action, code))))
+            }
+        }
         try {
             assertTrue(service.windowController.show())
             service.renderer.parseAndShow("[00:00.50]first\n[00:01.00]second", emptyText = "empty")
@@ -193,13 +210,29 @@ class BluetoothLyricsRelayTest {
             main.idle()
             assertEquals("", output()?.title)
             assertEquals("Song・Artist", output()?.artist)
+            assertNull(output()?.artwork)
+            val cover = Bitmap.createBitmap(360, 360, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.BLUE) }
+            input.setMetadata(MediaMetadata.Builder(track)
+                .putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, cover).build())
+            service.bluetoothLyrics?.refresh()
+            awaitUiCondition { output()?.artwork != null }
+            val sent = requireNotNull(output()?.artwork)
+            assertEquals(200, sent.width)
+            assertEquals("", output()?.title)
             main.idleFor(Duration.ofMillis(510))
             assertEquals("first", output()?.title)
+            assertSame(sent, output()?.artwork)
+            remoteKey(KeyEvent.KEYCODE_MEDIA_PAUSE)
+            assertEquals(PlaybackState.ACTION_PAUSE, shadowOf(controller.transportControls).lastPerformedAction)
             playback(PlaybackState.STATE_PAUSED, 550)
             main.idleFor(Duration.ofMillis(600))
             assertEquals("first", output()?.title)
+            assertSame(sent, output()?.artwork)
+            remoteKey(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)
+            assertEquals(PlaybackState.ACTION_PLAY, shadowOf(controller.transportControls).lastPerformedAction)
             playback(PlaybackState.STATE_PLAYING, 1_100)
             assertEquals("second", output()?.title)
+            assertSame(sent, output()?.artwork)
             playback(PlaybackState.STATE_PAUSED, PlaybackState.PLAYBACK_POSITION_UNKNOWN)
             assertEquals("second", output()?.title)
             playback(PlaybackState.STATE_PLAYING, PlaybackState.PLAYBACK_POSITION_UNKNOWN)
@@ -230,6 +263,8 @@ class BluetoothLyricsRelayTest {
             main.idle()
             assertEquals("second", output()?.title)
             // A live track change can precede AirLyrics' observer callback.
+            remoteKey(KeyEvent.KEYCODE_MEDIA_NEXT)
+            assertEquals(PlaybackState.ACTION_SKIP_TO_NEXT, shadowOf(controller.transportControls).lastPerformedAction)
             input.setMetadata(MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE, "Next")
                 .putString(MediaMetadata.METADATA_KEY_ARTIST, "Artist").build())
             service.bluetoothLyrics?.refresh()
@@ -238,6 +273,7 @@ class BluetoothLyricsRelayTest {
             playback(PlaybackState.STATE_PLAYING, 0)
             assertEquals("", output()?.title)
             assertEquals("Next・Artist", output()?.artist)
+            assertNull(output()?.artwork)
             shadowOf(app).denyPermissions(Manifest.permission.BLUETOOTH_CONNECT)
             service.bluetoothLyrics?.refresh()
             assertNull(output())

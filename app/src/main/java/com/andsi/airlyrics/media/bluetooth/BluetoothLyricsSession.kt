@@ -1,6 +1,7 @@
 package com.andsi.airlyrics.media.bluetooth
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.media.AudioAttributes
 import android.media.AudioDeviceInfo
 import android.media.AudioFormat
@@ -35,6 +36,7 @@ internal class BluetoothLyricsSession(
     private var proxy: MediaSession? = null
     private var sourceToken: MediaSession.Token? = null
     private var metadata: BluetoothLyricsMetadata? = null
+    private var rejectedArtwork: Bitmap? = null
     private var playback: PlaybackState? = null
     private var itemId = 0L
     val isPublished: Boolean get() = proxy?.isActive == true
@@ -111,6 +113,7 @@ internal class BluetoothLyricsSession(
         media: CurrentMediaInfo,
         lyric: String?,
         sourceState: PlaybackState? = controller.playbackState,
+        artwork: Bitmap? = null,
     ) {
         try {
             if (audio?.isRunning() != true || controller.packageName != media.sourcePackage ||
@@ -121,12 +124,18 @@ internal class BluetoothLyricsSession(
             }
             if (sourceToken != controller.sessionToken) releaseSession()
             val session = proxy ?: createSession(controller)
-            val next = BluetoothLyricsMetadata.from(media, lyric)
+            if (artwork !== rejectedArtwork) rejectedArtwork = null
+            val next = BluetoothLyricsMetadata.from(media, lyric, artwork.takeIf { rejectedArtwork == null })
             if (next != metadata) {
                 itemId++
-                session.setMetadata(next.asMetadata(itemId))
-                session.setQueue(listOf(next.asQueueItem(itemId)))
-                metadata = next
+                metadata = try {
+                    session.writeItem(next)
+                } catch (error: RuntimeException) {
+                    // A failed queue write can follow a successful metadata write. Replace both
+                    // under the same ID and avoid retrying this bitmap on every lyric tick.
+                    rejectedArtwork = next.artwork ?: throw error
+                    session.writeItem(next.copy(artwork = null))
+                }
             }
             val state = bluetoothPlaybackState(media, sourceState, itemId)
             if (!state.matches(playback)) {
@@ -138,6 +147,12 @@ internal class BluetoothLyricsSession(
             // A disappearing controller or failed framework call must not leave stale lyrics.
             close()
         }
+    }
+
+    private fun MediaSession.writeItem(item: BluetoothLyricsMetadata): BluetoothLyricsMetadata {
+        setMetadata(item.asMetadata(itemId))
+        setQueue(listOf(item.asQueueItem(itemId)))
+        return item
     }
 
     private fun createSession(controller: MediaController): MediaSession {
@@ -155,6 +170,7 @@ internal class BluetoothLyricsSession(
         proxy = null
         sourceToken = null
         metadata = null
+        rejectedArtwork = null
         playback = null
         runCatching { session.isActive = false }
         runCatching { session.setCallback(null) }
@@ -186,13 +202,15 @@ internal data class BluetoothLyricsMetadata(
     val artist: String,
     val album: String,
     val durationMs: Long,
+    val artwork: Bitmap? = null,
 ) {
     companion object {
-        fun from(media: CurrentMediaInfo, lyric: String?) = BluetoothLyricsMetadata(
+        fun from(media: CurrentMediaInfo, lyric: String?, artwork: Bitmap? = null) = BluetoothLyricsMetadata(
             title = lyric.orEmpty(),
             artist = listOf(media.title, media.artist).filter { it.isNotBlank() }.joinToString("・"),
             album = media.album,
             durationMs = media.durationMs.coerceAtLeast(0),
+            artwork = artwork?.takeUnless { it.isRecycled },
         )
     }
 
@@ -204,6 +222,12 @@ internal data class BluetoothLyricsMetadata(
         .putString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE, artist)
         .putString(MediaMetadata.METADATA_KEY_ALBUM, album)
         .putLong(MediaMetadata.METADATA_KEY_DURATION, durationMs)
+        .apply {
+            artwork?.let {
+                putBitmap(MediaMetadata.METADATA_KEY_ART, it)
+                putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, it)
+            }
+        }
         .build()
 
     // MediaMetadata.description can substitute the artist for an intentionally empty title.
@@ -213,6 +237,7 @@ internal data class BluetoothLyricsMetadata(
             .setTitle(title)
             .setSubtitle(artist)
             .setDescription(album)
+            .apply { artwork?.let { setIconBitmap(it) } }
             // Android's Bluetooth stack compares the queue item with the active metadata.
             .setExtras(Bundle().apply { putLong(MediaMetadata.METADATA_KEY_DURATION, durationMs) })
             .build(),
@@ -225,13 +250,14 @@ internal fun bluetoothPlaybackState(
     source: PlaybackState?,
     itemId: Long,
 ): PlaybackState {
-    val supported = PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or
-        PlaybackState.ACTION_PLAY_PAUSE or PlaybackState.ACTION_SKIP_TO_NEXT or
-        PlaybackState.ACTION_SKIP_TO_PREVIOUS or PlaybackState.ACTION_SEEK_TO
+    // A controller can advertise only a toggle or briefly report no actions at all.
+    // Keep the remote's dedicated keys available while the relay can forward them.
+    val optional = PlaybackState.ACTION_SEEK_TO or PlaybackState.ACTION_STOP or
+        PlaybackState.ACTION_FAST_FORWARD or PlaybackState.ACTION_REWIND
     val speed = if (media.isPlaying) source?.playbackSpeed?.takeIf { it > 0f } ?: 1f else 0f
     return PlaybackState.Builder()
         .setActiveQueueItemId(itemId)
-        .setActions((source?.actions ?: 0L) and supported)
+        .setActions(BLUETOOTH_TRANSPORT_ACTIONS or ((source?.actions ?: 0L) and optional))
         .setState(
             if (media.isPlaying) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED,
             media.positionMs.coerceAtLeast(0),
@@ -244,19 +270,3 @@ private fun PlaybackState.matches(other: PlaybackState?) =
     other != null && state == other.state && position == other.position &&
         playbackSpeed == other.playbackSpeed && actions == other.actions &&
         activeQueueItemId == other.activeQueueItemId
-
-/** Let the platform decode media keys. Global key dispatch would send them back to us. */
-internal class BluetoothLyricsCallback(
-    private val controller: MediaController,
-    private val isCurrent: () -> Boolean,
-) : MediaSession.Callback() {
-    private inline fun forward(command: MediaController.TransportControls.() -> Unit) {
-        if (isCurrent()) runCatching { controller.transportControls.command() }
-    }
-
-    override fun onPlay() = forward { play() }
-    override fun onPause() = forward { pause() }
-    override fun onSkipToNext() = forward { skipToNext() }
-    override fun onSkipToPrevious() = forward { skipToPrevious() }
-    override fun onSeekTo(pos: Long) = forward { seekTo(pos.coerceAtLeast(0)) }
-}
