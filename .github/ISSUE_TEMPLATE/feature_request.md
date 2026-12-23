@@ -3,7 +3,8 @@ name: Feature request
 about: Suggest an idea for AirLyrics
 title: "[Feature] "
 labels: enhancement
-assignees: ""
+assignees: ''
+
 ---
 
 <!-- Check existing issues first. Keep this request focused on one feature. -->
