@@ -1,6 +1,7 @@
 package jp.neco222.dynamiclyrics.app.playback
 
 import android.content.Context
+import android.os.SystemClock
 import androidx.core.content.edit
 import jp.neco222.dynamiclyrics.discord.DiscordApi
 import jp.neco222.dynamiclyrics.discord.DiscordApiException
@@ -31,6 +32,7 @@ internal class DiscordController(
     private val credentials: DiscordCredentials = DiscordCredentials(app),
     private val transport: DiscordTransport = DiscordApi(),
     private val io: CoroutineDispatcher = Dispatchers.IO,
+    nowMs: () -> Long = SystemClock::elapsedRealtime,
     private val onChanged: () -> Unit,
 ) : DiscordUi {
     private val preferences = app.getSharedPreferences("discord", Context.MODE_PRIVATE)
@@ -40,9 +42,16 @@ internal class DiscordController(
     private var token: String? = null
     private var checking: Job? = null
     private var statusGeneration = 0L
-    private val delivery = DiscordPublisher(scope, transport, onStatus = ::onDelivery)
-    private var active = false
+    private val delivery = DiscordPublisher(
+        scope, transport, onStatus = ::onDelivery, nowMs = nowMs,
+        onPauseExpired = {
+            playbackFinished()
+            onChanged()
+        },
+    )
+    private val active get() = delivery.hasPlayback
     val canPublish get() = model.value.enabled && model.value.systemEnabled && token != null
+    fun shouldShare(isPlaying: Boolean) = canPublish && (isPlaying || active)
 
     init {
         storage {
@@ -108,15 +117,17 @@ internal class DiscordController(
     fun update(frame: DiscordFrame) {
         val current = token
         if (!canPublish || current == null) return stop()
-        active = true
         delivery.update(current, frame)
     }
 
     fun stop() {
-        if (!active) return
-        active = false
-        invalidatePlaybackCheck()
+        val wasActive = active
         delivery.stop()
+        if (wasActive) playbackFinished()
+    }
+
+    private fun playbackFinished() {
+        invalidatePlaybackCheck()
         if (model.value.enabled && model.value.status in setOf(
                 DiscordUiStatus.Updated, DiscordUiStatus.Sending, DiscordUiStatus.Checking
             )

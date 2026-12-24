@@ -10,7 +10,12 @@ import kotlin.math.abs
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -38,6 +43,7 @@ internal class DiscordPublisher(
     private val nowMs: () -> Long = SystemClock::elapsedRealtime,
     private val io: CoroutineDispatcher = Dispatchers.IO,
     private val encodeArtwork: (Bitmap) -> ByteArray? = ::encodeJpeg,
+    private val onPauseExpired: () -> Unit = {},
 ) {
     private class Track(val token: String, var frame: DiscordFrame, var sampledAt: Long) {
         var dirty = true
@@ -48,6 +54,13 @@ internal class DiscordPublisher(
     }
 
     private var current: Track? = null
+    val hasPlayback: Boolean get() = current != null
+    // Keep the deadline independent of the track. Seeking or choosing another song while
+    // paused must not extend it. An explicit stop may still clear a retained presence.
+    private var pauseUntil: Long? = null
+    private var pauseTimeout: Job? = null
+    private var sending: Job? = null
+    private var sharedToken: String? = null
     private val pendingClears = linkedSetOf<String>()
     private var draining = false
 
@@ -59,10 +72,24 @@ internal class DiscordPublisher(
             stop()
             return
         }
+        if (sharedToken != null && sharedToken != token) stop()
         val now = nowMs()
+        if (frame.isPlaying) {
+            cancelPauseTimeout()
+        } else {
+            // Android can restore an old paused session on startup or when sharing is enabled.
+            if (current == null || expirePauseIfDue(now)) return
+            if (pauseUntil == null) {
+                pauseUntil = now + PAUSE_LIMIT_MS
+                pauseTimeout = scope.launch {
+                    delay(PAUSE_LIMIT_MS)
+                    expirePauseIfDue(nowMs())
+                }
+            }
+        }
+        sharedToken = token
         val previous = current
-        if (previous == null || previous.token != token || !previous.frame.sameTrack(frame)) {
-            if (previous != null && previous.token != token) pendingClears.add(previous.token)
+        if (previous == null || !previous.frame.sameTrack(frame)) {
             current = Track(token, frame, now)
         } else {
             val before = previous.frame
@@ -90,10 +117,32 @@ internal class DiscordPublisher(
 
     @MainThread
     fun stop() {
-        val old = current ?: return
+        val token = sharedToken ?: return
+        cancelPauseTimeout()
         current = null
-        pendingClears.add(old.token)
+        sharedToken = null
+        pendingClears.add(token)
         schedule()
+    }
+
+    private fun cancelPauseTimeout() {
+        pauseTimeout?.cancel()
+        pauseTimeout = null
+        pauseUntil = null
+    }
+
+    // Use elapsed time as well as the delayed callback. A sleeping phone or slow image
+    // upload must not allow a queued POST through after the deadline.
+    private fun expirePauseIfDue(now: Long): Boolean {
+        val deadline = pauseUntil ?: return false
+        if (now < deadline) return false
+        cancelPauseTimeout()
+        current = null
+        // Cancel a pending artwork upload or POST, never the serialized DELETE queue.
+        sending?.cancel()
+        // Let LRCHub expire the last update. Do not enqueue a DELETE for a pause.
+        onPauseExpired()
+        return true
     }
 
     private fun schedule() {
@@ -113,7 +162,15 @@ internal class DiscordPublisher(
                         continue
                     }
                     val track = current?.takeIf { it.dirty } ?: break
-                    publishLatest(track)
+                    val job = launch(start = CoroutineStart.LAZY) {
+                        if (current === track && !expirePauseIfDue(nowMs())) publishLatest(track)
+                    }
+                    sending = job
+                    try {
+                        job.join()
+                    } finally {
+                        sending = null
+                    }
                 }
             } finally {
                 draining = false
@@ -130,6 +187,8 @@ internal class DiscordPublisher(
             if (!isCurrent(track, bitmap, version)) return
             val image = bytes?.let {
                 val upload = attempt { transport.uploadArtwork(track.token, it, "image/jpeg") }
+                currentCoroutineContext().ensureActive()
+                if (expirePauseIfDue(nowMs())) return
                 val failure = upload.exceptionOrNull() as? DiscordApiException
                 if (failure?.accessDenied == true) {
                     rejectAccess(track, Result.failure(failure))
@@ -145,10 +204,13 @@ internal class DiscordPublisher(
         }
 
         // The position and line can change while an image is being prepared or uploaded.
+        if (expirePauseIfDue(nowMs())) return
         val latest = track.frame
         track.dirty = false
         track.lastAttempt = nowMs()
         val result = attempt { transport.publish(track.token, latest.payload(track.imageUrl)) }
+        currentCoroutineContext().ensureActive()
+        if (expirePauseIfDue(nowMs())) return
         if ((result.exceptionOrNull() as? DiscordApiException)?.accessDenied == true ||
             result.getOrNull()?.connected == false
         ) {
@@ -169,7 +231,8 @@ internal class DiscordPublisher(
     }
 
     private fun isCurrent(track: Track, bitmap: Bitmap, version: Int?): Boolean =
-        current === track && track.frame.artwork === bitmap && track.imageVersion == version
+        current === track && track.frame.artwork === bitmap && track.imageVersion == version &&
+            !expirePauseIfDue(nowMs())
 
     private fun DiscordFrame.sameTrack(other: DiscordFrame): Boolean =
         trackId == other.trackId && title == other.title && artist == other.artist && album == other.album
@@ -207,6 +270,7 @@ internal class DiscordPublisher(
         val processSession = UUID.randomUUID().toString()
         val processSequence = AtomicLong()
         const val HEARTBEAT_MS = 30_000L
+        const val PAUSE_LIMIT_MS = 3 * 60_000L
         const val SEEK_THRESHOLD_MS = 500L
         const val MAX_TIME_MS = 7L * 24 * 60 * 60 * 1000
     }

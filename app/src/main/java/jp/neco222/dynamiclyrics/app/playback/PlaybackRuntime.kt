@@ -128,7 +128,8 @@ internal class PlaybackRuntime(private val app: Context) {
             clock.reset()
         }
         val mirror = overlay?.takeIf { it.shouldObserveSelectedMedia() && it.selectedSourcePackage == source }
-        val needsLyrics = bluetooth.isPublishing || discord.canPublish || display.subscriptionCount.value > 0
+        val needsLyrics = bluetooth.isPublishing || discord.shouldShare(media.isPlaying) ||
+            display.subscriptionCount.value > 0
         headless.track(media, needsLookup = mirror == null && needsLyrics)
         val timeline: FloatingLyricsRenderer?
         val loading: Boolean
@@ -172,7 +173,7 @@ internal class PlaybackRuntime(private val app: Context) {
                 artist = media.artist,
             )
         } else display.value = NowPlayingUi()
-        if (discord.canPublish && !ended) {
+        if (!ended && discord.shouldShare(media.isPlaying)) {
             val loader = artwork ?: publicArtworkLoader(media.sourcePackage).also { artwork = it }
             discord.update(
                 DiscordFrame(
@@ -182,21 +183,23 @@ internal class PlaybackRuntime(private val app: Context) {
             )
         } else {
             clearArtwork()
-            discord.stop()
+            // An expired pause goes quiet without clearing the server's last update.
+            if (ended || !discord.canPublish) discord.stop()
         }
         if (ended) {
             bluetooth.stop()
             return
         }
         val watchBluetooth = bluetooth.isPublishing && media.isPlaying
-        if (!onScreen && !discord.canPublish && !watchBluetooth) return
+        val watchDiscord = discord.shouldShare(media.isPlaying)
+        if (!onScreen && !watchDiscord && !watchBluetooth) return
         if (watchBluetooth && SystemClock.elapsedRealtime() - lastBluetoothCheck >= 2_000L) {
             bluetooth.update(media, snapshot.timeline, snapshot.token)
             lastBluetoothCheck = SystemClock.elapsedRealtime()
         }
         val nextPoll = when {
             onScreen && media.isPlaying -> 250L
-            discord.canPublish -> 1_000L
+            watchDiscord -> 1_000L
             watchBluetooth -> 2_000L
             else -> return
         }

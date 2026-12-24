@@ -21,7 +21,7 @@
 
 ## 安装
 
-在 **Android 8.0 及以上的 ARM64 设备**上下载 [DynamicLyrics-v1.0.1-arm64-v8a.apk](https://github.com/neco222/DynamicLyrics/releases/download/v1.0.1/DynamicLyrics-v1.0.1-arm64-v8a.apk)，按照 Android 提示安装。在 **设置 → 系统 → 语言** 中可切换界面语言。要使用日语，请选择 **日本語**。
+在 **Android 8.0 及以上的 ARM64 设备**上下载 [DynamicLyrics-v1.0.2-arm64-v8a.apk](https://github.com/neco222/DynamicLyrics/releases/download/v1.0.2/DynamicLyrics-v1.0.2-arm64-v8a.apk)，按照 Android 提示安装。在 **设置 → 系统 → 语言** 中可切换界面语言。要使用日语，请选择 **日本語**。
 
 正式版会在启动或回到前台时从 GitHub 获取更新信息，按设备本地日期每天自动检查一次。发现新版本时，点击 **更新** 才会下载 APK。下载完成后，点击 **安装** 并在 Android 中确认。也可以在 **设置 → 关于** 中点击版本号手动检查。
 
@@ -67,6 +67,8 @@ Android 锁屏、智能手表等也可能显示歌词。歌名更新和封面显
 3. 阅读分享说明后，开启 **分享到 Discord**。如需更换或删除咒文，请先关闭分享。
 
 在个人主页中可以分别编辑 **显示名称、标题、副标题 1 和副标题 2**。每一项都能自由组合 `{title}`（歌名）、`{artist}`（歌手）、`{album}`（专辑）和 `{lyrics}`（当前一行歌词）。
+
+开启分享时，如果歌曲已暂停，应用会等到开始播放后再发送歌曲信息。播放中途暂停后，应用最多继续更新 3 分钟，恢复播放时自动恢复分享。自 LRCHub 最后一次成功接收更新起，Discord 活动最多还会显示约 3 分钟。
 
 分享期间，应用会向 LRCHub 发送歌曲信息、播放状态和位置、当前一行歌词及封面。不会发送 Spicy Lyrics 等禁止导出的歌词。**任何人都可以通过公开链接查看封面，最长有效期为 24 小时。** 请勿公开复活咒文和账号信息。详见[隐私政策](PRIVACY.zh-CN.md)。
 

@@ -166,6 +166,37 @@ class DiscordApiTest {
         assertTrue(request.isCancelled)
     }
 
+    @Test
+    fun cancellationWhileOpeningTheOutputStreamPreventsWritingTheBody() = runBlocking {
+        val opening = CompletableDeferred<Unit>()
+        val release = CountDownLatch(1)
+        val closed = CompletableDeferred<Unit>()
+        val stream = object : ByteArrayOutputStream() {
+            override fun close() {
+                super.close()
+                closed.complete(Unit)
+            }
+        }
+        val api = DiscordApi { url ->
+            object : Stub(url) {
+                override fun getOutputStream(): ByteArrayOutputStream {
+                    opening.complete(Unit)
+                    check(release.await(10, TimeUnit.SECONDS))
+                    return stream
+                }
+            }
+        }
+        val request = launch { api.uploadArtwork(TOKEN, byteArrayOf(1, 2, 3), "image/jpeg") }
+        try {
+            withTimeout(5_000) { opening.await() }
+            request.cancelAndJoin()
+        } finally {
+            release.countDown()
+        }
+        withTimeout(5_000) { closed.await() }
+        assertEquals(0, stream.size())
+    }
+
     private suspend fun failure(call: suspend () -> Any?): DiscordApiException {
         try {
             call()

@@ -80,24 +80,195 @@ class DiscordPublisherTest {
     fun heartbeatIsBasedOnLastAttemptEvenWhilePaused() = runTest {
         val publisher = publisher()
         val paused = song.copy(isPlaying = false)
+        publisher.update("A", song)
+        runCurrent()
         publisher.update("A", paused)
         runCurrent()
         advanceTimeBy(29_999)
         publisher.update("A", paused)
         runCurrent()
-        assertEquals(1, transport.posts.size)
+        assertEquals(2, transport.posts.size)
         advanceTimeBy(1)
         publisher.update("A", paused)
         runCurrent()
-        assertEquals(2, transport.posts.size)
+        assertEquals(3, transport.posts.size)
         assertFalse(transport.posts.last().isPlaying)
         publisher.update("A", song)
         runCurrent()
         advanceTimeBy(30_000)
         publisher.update("A", song.copy(positionMs = 31_000))
         runCurrent()
-        assertEquals(4, transport.posts.size)
+        assertEquals(5, transport.posts.size)
         assertEquals(31_000L, transport.posts.last().positionMs)
+    }
+
+    @Test
+    fun pausingBeforeAnyPlaybackNeverPostsUploadsOrClears() = runTest {
+        val publisher = publisherWithFakeJpeg()
+        val image = Bitmap.createBitmap(2, 2, Bitmap.Config.ARGB_8888)
+        repeat(10) {
+            publisher.update("A", song.copy(isPlaying = false, trackId = "paused-$it", artwork = image))
+            advanceTimeBy(30_000)
+        }
+        publisher.stop()
+        runCurrent()
+        assertFalse(publisher.hasPlayback)
+        assertTrue(transport.operations.isEmpty())
+    }
+
+    @Test
+    fun exactlyThreeMinutesOfPausingEndsRefreshesWithoutDeleteUntilRealPlayback() = runTest {
+        val publisher = publisher()
+        val paused = song.copy(isPlaying = false)
+        publisher.update("A", song)
+        runCurrent()
+        advanceTimeBy(400_000)
+        publisher.update("A", paused)
+        runCurrent()
+        repeat(179) {
+            advanceTimeBy(1_000)
+            publisher.update("A", paused)
+            runCurrent()
+        }
+        assertEquals(6, transport.posts.count { !it.isPlaying })
+        assertTrue(publisher.hasPlayback)
+        advanceTimeBy(1_000)
+        // Exercise a tick exactly at the deadline, before the timer gets CPU time.
+        publisher.update("A", paused.copy(positionMs = 12_000))
+        runCurrent()
+        assertFalse(publisher.hasPlayback)
+        repeat(12) {
+            advanceTimeBy(30_000)
+            publisher.update("A", paused.copy(trackId = "another", currentLyric = "line-$it"))
+            runCurrent()
+        }
+        assertEquals(List(7) { "publish:A:one" }, transport.operations)
+        publisher.update("A", song)
+        runCurrent()
+        assertTrue(publisher.hasPlayback)
+        assertTrue(transport.posts.last().isPlaying)
+        assertEquals(8, transport.posts.size)
+        assertTrue(transport.posts.zipWithNext().all { (a, b) -> a.sequence < b.sequence })
+    }
+
+    @Test
+    fun pausedSongSeekLineAndArtworkChangesNeverExtendTheOriginalDeadline() = runTest {
+        val publisher = publisherWithFakeJpeg()
+        publisher.update("A", song)
+        runCurrent()
+        val paused = song.copy(isPlaying = false)
+        publisher.update("A", paused)
+        runCurrent()
+        advanceTimeBy(120_000)
+        val next = paused.copy(trackId = "two", positionMs = 5_000)
+        publisher.update("A", next)
+        runCurrent()
+        advanceTimeBy(59_999)
+        val newImage = Bitmap.createBitmap(2, 2, Bitmap.Config.ARGB_8888)
+        val changed = next.copy(currentLyric = "last", positionMs = 6_000, artwork = newImage)
+        publisher.update("A", changed)
+        runCurrent()
+        assertEquals("last", transport.posts.last().currentLyric)
+        assertEquals("two", transport.posts.last().trackId)
+        assertEquals(1, transport.uploads.size)
+        advanceTimeBy(1)
+        runCurrent()
+        assertFalse(publisher.hasPlayback)
+        publisher.update("A", changed.copy(artwork = Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888)))
+        advanceTimeBy(60_000)
+        runCurrent()
+        assertEquals(4, transport.posts.size)
+        assertEquals(1, transport.uploads.size)
+        assertFalse("clear:A" in transport.operations)
+        publisher.update("A", changed.copy(isPlaying = true))
+        runCurrent()
+        assertEquals(2, transport.uploads.size)
+        assertTrue(transport.posts.last().isPlaying)
+    }
+
+    @Test
+    fun clockJumpWhileUploadingNeverDispatchesExpiredTextBeforeTheTimerWakes() = runTest {
+        var elapsed = 0L
+        var expirations = 0
+        val publisher = DiscordPublisher(
+            scope = backgroundScope,
+            transport = transport,
+            onStatus = { reports.add(it) },
+            nowMs = { elapsed },
+            io = StandardTestDispatcher(testScheduler),
+            encodeArtwork = { byteArrayOf(1) },
+            onPauseExpired = { expirations++ },
+        )
+        publisher.update("A", song)
+        runCurrent()
+        val gate = CompletableDeferred<Unit>()
+        transport.imageGate = gate
+        val paused = song.copy(isPlaying = false, artwork = Bitmap.createBitmap(2, 2, Bitmap.Config.ARGB_8888))
+        publisher.update("A", paused)
+        runCurrent()
+        elapsed = 179_999
+        publisher.update("A", paused.copy(currentLyric = "queued"))
+        elapsed = 190_000
+        gate.complete(Unit)
+        runCurrent()
+        assertFalse(publisher.hasPlayback)
+        assertEquals(1, expirations)
+        assertEquals(listOf("publish:A:one", "upload:A"), transport.operations)
+        publisher.update("A", song)
+        runCurrent()
+        assertEquals(2, transport.posts.size)
+        assertTrue(transport.posts.last().isPlaying)
+    }
+
+    @Test
+    fun queuedUpdatesDuringASlowPostAreDiscardedAtTimeoutWithoutClearingOnResume() = runTest {
+        val publisher = publisher()
+        publisher.update("A", song)
+        runCurrent()
+        val gate = CompletableDeferred<Unit>()
+        val paused = song.copy(isPlaying = false)
+        transport.postGate = gate
+        publisher.update("A", paused)
+        runCurrent()
+        advanceTimeBy(179_999)
+        publisher.update("A", paused.copy(trackId = "queued"))
+        advanceTimeBy(1)
+        runCurrent()
+        assertFalse(publisher.hasPlayback)
+        publisher.update("A", paused.copy(trackId = "late"))
+        // Leave the old request blocked. A resumed track must not wait for its completion.
+        transport.postGate = null
+        publisher.update("A", song.copy(trackId = "resumed"))
+        runCurrent()
+        assertEquals(listOf("publish:A:one", "publish:A:one", "publish:A:resumed"), transport.operations)
+        assertEquals(1, transport.maxConcurrent)
+        assertEquals(2, reports.size)
+        gate.complete(Unit)
+        runCurrent()
+        assertEquals(2, reports.size)
+    }
+
+    @Test
+    fun deadlineCancelsAnOutstandingImageAndDoesNotBlockTheNextPlay() = runTest {
+        val publisher = publisherWithFakeJpeg()
+        publisher.update("A", song)
+        runCurrent()
+        val gate = CompletableDeferred<Unit>()
+        transport.imageGate = gate
+        publisher.update("A", song.copy(isPlaying = false, artwork = Bitmap.createBitmap(2, 2, Bitmap.Config.ARGB_8888)))
+        runCurrent()
+        assertEquals(listOf("publish:A:one", "upload:A"), transport.operations)
+        advanceTimeBy(180_000)
+        runCurrent()
+        assertFalse(publisher.hasPlayback)
+        publisher.update("A", song)
+        runCurrent()
+        assertEquals(listOf("publish:A:one", "upload:A", "publish:A:one"), transport.operations)
+        assertEquals(1, transport.maxConcurrent)
+        gate.complete(Unit)
+        runCurrent()
+        assertEquals(2, transport.posts.size)
+        assertTrue(transport.posts.all { it.isPlaying })
     }
 
     @Test
@@ -151,6 +322,10 @@ class DiscordPublisherTest {
         publisher.update("A", song)
         runCurrent()
         val paused = song.copy(trackId = "two", isPlaying = false)
+        publisher.update("B", paused)
+        // Credentials cannot inherit another user's paused playback.
+        assertFalse(publisher.hasPlayback)
+        publisher.update("B", paused.copy(isPlaying = true))
         publisher.update("B", paused)
         transport.postFailure = null
         gate.complete(Unit)

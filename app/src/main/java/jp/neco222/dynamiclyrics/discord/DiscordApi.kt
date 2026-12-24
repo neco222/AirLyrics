@@ -115,7 +115,11 @@ internal class DiscordApi(
                             doOutput = true
                             setRequestProperty("Content-Type", requireNotNull(requestContentType))
                             setFixedLengthStreamingMode(bytes.size)
-                            outputStream.use { it.write(bytes) }
+                            outputStream.use {
+                                // Opening the stream can block until after the request is cancelled.
+                                continuation.context.ensureActive()
+                                it.write(bytes)
+                            }
                         }
                     }
                     continuation.context.ensureActive()

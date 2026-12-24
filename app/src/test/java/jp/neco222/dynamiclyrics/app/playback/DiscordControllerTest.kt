@@ -19,6 +19,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
@@ -76,6 +77,7 @@ class DiscordControllerTest {
             credentials = store,
             transport = relay,
             io = StandardTestDispatcher(testScheduler),
+            nowMs = { testScheduler.currentTime },
             onChanged = { changes++ },
         )
         runCurrent()
@@ -91,6 +93,97 @@ class DiscordControllerTest {
         assertTrue(controller.canPublish)
         assertEquals(DiscordUiStatus.Ready, controller.state.value.status)
         return controller
+    }
+
+    @Test
+    fun enablingOrRestoringSharingDoesNotSendAnAlreadyPausedTrack() = runTest {
+        val enabled = enabledController()
+        val paused = frame.copy(isPlaying = false)
+        val restarted = createController()
+        for (controller in listOf(enabled, restarted)) {
+            assertTrue(controller.canPublish)
+            assertFalse(controller.shouldShare(isPlaying = false))
+            controller.update(paused)
+            controller.update(paused.copy(trackId = "changed", positionMs = 42_000))
+            advanceTimeBy(220_000)
+            runCurrent()
+            assertEquals(DiscordUiStatus.Ready, controller.state.value.status)
+            assertTrue(controller.shouldShare(isPlaying = true))
+            controller.stop()
+        }
+        runCurrent()
+        assertEquals(listOf("status", "status"), relay.calls)
+    }
+
+    @Test
+    fun pauseTimeoutReturnsToReadyWithoutDisablingOrDeletingAndResumesImmediately() = runTest {
+        val controller = enabledController()
+        controller.update(frame)
+        runCurrent()
+        val paused = frame.copy(isPlaying = false)
+        controller.update(paused)
+        runCurrent()
+        val initialChanges = changes
+        advanceTimeBy(179_999)
+        assertTrue(controller.shouldShare(false))
+        assertEquals(DiscordUiStatus.Updated, controller.state.value.status)
+        advanceTimeBy(1)
+        runCurrent()
+        assertFalse(controller.shouldShare(false))
+        assertTrue(controller.canPublish)
+        assertTrue(preferences.getBoolean("enabled", false))
+        assertEquals(DiscordUiStatus.Ready, controller.state.value.status)
+        assertEquals(initialChanges + 1, changes)
+        controller.update(paused.copy(positionMs = 9_000))
+        advanceTimeBy(180_000)
+        runCurrent()
+        assertEquals(listOf("status", "status", "publish", "publish"), relay.calls)
+        controller.update(frame)
+        runCurrent()
+        assertEquals(3, relay.trackIds.size)
+        assertEquals(DiscordUiStatus.Updated, controller.state.value.status)
+        assertFalse("clear" in relay.calls)
+    }
+
+    @Test
+    fun resumingBeforeTheDeadlineCancelsTheOldTimerAndTheNextPauseGetsThreeMinutes() = runTest {
+        val controller = enabledController()
+        val paused = frame.copy(isPlaying = false)
+        controller.update(frame)
+        runCurrent()
+        controller.update(paused)
+        runCurrent()
+        advanceTimeBy(179_999)
+        controller.update(frame)
+        runCurrent()
+        advanceTimeBy(60_000)
+        assertTrue(controller.shouldShare(false))
+        controller.update(paused)
+        runCurrent()
+        advanceTimeBy(179_999)
+        assertTrue(controller.shouldShare(false))
+        advanceTimeBy(1)
+        runCurrent()
+        assertFalse(controller.shouldShare(false))
+        assertFalse("clear" in relay.calls)
+        assertEquals(4, relay.trackIds.size)
+    }
+
+    @Test
+    fun explicitDisableCanClearTheRetainedPresenceAfterThePauseTimerGoesQuiet() = runTest {
+        val controller = enabledController()
+        controller.update(frame)
+        runCurrent()
+        controller.update(frame.copy(isPlaying = false))
+        runCurrent()
+        advanceTimeBy(180_000)
+        runCurrent()
+        assertFalse("clear" in relay.calls)
+        controller.setEnabled(false)
+        controller.stop()
+        runCurrent()
+        assertEquals(1, relay.calls.count { it == "clear" })
+        assertFalse(controller.state.value.enabled)
     }
 
     @Test

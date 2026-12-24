@@ -1,12 +1,12 @@
-v1.0.1 - 2026-12-24
+v1.0.2 - 2026-12-24
 
 Changed
-- Bluetooth 機器からの再生・一時停止・曲送り・曲戻しの操作を転送する方法を変更しました。二重操作を防ぐため、曲送りと曲戻しの指示は自動で再送しません。
+- Discord 共有をオンにした時点で一時停止中なら、再生するまで曲情報を送りません。再生を一時停止すると、最長 3 分で更新が止まります。曲や再生位置を変えても期限は延びません。表示は最後に更新が成功してから最長で約 3 分残ることがあります。再生すると共有が自動で再開します。
 
-- Changed how play, pause, next track and previous track commands from Bluetooth devices are forwarded. To avoid skipping twice, next and previous track commands are never retried automatically.
+- If playback is already paused when you enable Discord sharing, the app waits until you press play before sending song information. After you pause, updates continue for up to 3 minutes. Changing tracks or seeking does not extend that time. Your activity may remain visible for up to about 3 minutes after the last successful update. Sharing resumes automatically when you play music again.
 
-- 更改了转发蓝牙设备的播放、暂停、下一首和上一首指令的方式。为避免重复切歌，下一首和上一首指令不会自动重发。
+- 开启 Discord 分享时，如果歌曲已暂停，应用会等到开始播放后再发送歌曲信息。播放中途暂停后，应用最多继续更新 3 分钟。切换歌曲或拖动播放进度都不会延长这段时间。自最后一次更新成功起，活动最多还会显示约 3 分钟。恢复播放时会自动恢复分享。
 
-- 變更了轉送藍牙裝置的播放、暫停、下一首和上一首指令的方式。為避免重複切換歌曲，下一首和上一首指令不會自動重送。
+- 開啟 Discord 分享時，如果歌曲已暫停，應用程式會等到開始播放後再傳送歌曲資訊。播放途中暫停後，應用程式最多會繼續更新 3 分鐘。切換歌曲或拖曳播放進度都不會延長這段時間。自最後一次更新成功起，活動最多還會顯示約 3 分鐘。繼續播放時會自動恢復分享。
 
-- Cambiamos la forma de transmitir las órdenes de reproducción, pausa y cambio de pista de los dispositivos Bluetooth. Para evitar saltos dobles, las órdenes de pasar a la pista siguiente o anterior no se reenvían automáticamente.
+- Si la reproducción ya está en pausa cuando activas la función de compartir en Discord, la aplicación espera a que reanudes la reproducción para enviar los datos de la canción. Al pausar, las actualizaciones continúan hasta 3 minutos. Cambiar de canción o mover la barra de progreso no amplía ese plazo. La actividad puede seguir visible hasta unos 3 minutos desde la última actualización correcta. Al reanudar la reproducción, la aplicación vuelve a compartir automáticamente.

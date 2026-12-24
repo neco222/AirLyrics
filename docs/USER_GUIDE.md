@@ -118,12 +118,21 @@ While sharing, DynamicLyrics sends the title, artist, album, playback state, dur
 current lyric line to LRCHub. Lyrics marked as non-exportable are omitted. Readable player artwork is uploaded
 as a thumbnail. **Anyone with its public URL can view it for 24 hours** unless it is deleted sooner.
 
-The app sends changes by `POST` and refreshes the current playback data about every 30 seconds. Stopping playback
-or sharing sends a `DELETE` request to clear the activity and uploaded artwork. If the app loses its
-connection, LRCHub stops advancing the position 90 seconds after the last accepted playback update.
-After 180 seconds it discards the playback data and ends the activity. Connection checks (`GET`)
-do not extend those deadlines. The artwork URL has its own expiry. See the
-[privacy policy](../PRIVACY.md) for details.
+If playback is already paused when sharing starts, DynamicLyrics waits until you press play before
+sending song information. During playback, the app sends changes by `POST` and refreshes the data
+about every 30 seconds.
+
+**Pausing playback** keeps updates running for up to 3 minutes. Changing tracks or seeking while
+paused does not reset the timer. When the timer expires, the app stops updating without sending
+`DELETE`. Sharing resumes automatically when you play music again.
+
+The activity may remain visible for up to about 3 minutes after the last update LRCHub accepted.
+If updates stop or the connection drops, LRCHub stops advancing the position after 90 seconds and
+discards playback data after 180 seconds, both measured from that last update. Connection checks
+(`GET`) do not extend those deadlines. The artwork URL has its own expiry.
+
+**Stopping playback**, turning off Discord sharing or turning off **Enable system** sends a `DELETE`
+request to clear the activity and uploaded artwork. See the [privacy policy](../PRIVACY.md) for details.
 
 ## Lyrics and local files
 
