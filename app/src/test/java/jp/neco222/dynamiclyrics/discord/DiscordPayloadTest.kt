@@ -23,9 +23,10 @@ class DiscordPayloadTest {
     fun aPausedTrackKeepsItsMetadataAndMillisecondPosition() {
         val json = track.json()
         assertEquals(
-            setOf("track", "position_ms", "duration_ms", "is_playing", "session_id", "sequence"),
+            setOf("source_app", "track", "position_ms", "duration_ms", "is_playing", "session_id", "sequence"),
             json.keys().asSequence().toSet(),
         )
+        assertEquals("DynamicLyrics", json.getString("source_app"))
         val metadata = json.getJSONObject("track")
         assertEquals(setOf("id", "title", "artist", "album"), metadata.keys().asSequence().toSet())
         assertEquals(track.trackId, metadata.getString("id"))

@@ -37,6 +37,7 @@ internal data class DiscordPayload(
             .put("artist", artist)
             .put("album", album)
         val json = JSONObject()
+            .put("source_app", "DynamicLyrics")
             .put("track", track)
             .put("position_ms", positionMs)
             .put("duration_ms", durationMs)

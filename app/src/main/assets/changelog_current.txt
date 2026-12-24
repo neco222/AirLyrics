@@ -2,11 +2,16 @@ v1.0.3 - 2026-12-24
 
 Changed
 - DynamicLyrics の管理者と独自の変更部分の著作権者を neco222 と明記しました。同梱ライセンスとプレビュー用フォントの名称も DynamicLyrics に統一しました。
+- Discord 共有時に LRCHub へ送る再生情報に、送信元として DynamicLyrics を追加しました。
 
 - The project now identifies neco222 as the maintainer of DynamicLyrics and the copyright holder for its modifications. The bundled license file and preview fonts now use the DynamicLyrics name.
+- Playback updates sent to LRCHub for Discord sharing now identify DynamicLyrics as the sender.
 
 - 明确标注 neco222 为 DynamicLyrics 的维护者和修改部分的版权所有者。随附的许可证文件和预览字体统一使用 DynamicLyrics 名称。
+- 向 LRCHub 发送的 Discord 播放信息中新增了来源应用名称 DynamicLyrics。
 
 - 明確標示 neco222 為 DynamicLyrics 的維護者及修改部分的著作權人。隨附的授權檔案與預覽字型統一使用 DynamicLyrics 名稱。
+- 傳送至 LRCHub 的 Discord 播放資訊現在包含來源應用程式名稱 DynamicLyrics。
 
 - Se ha identificado a neco222 como responsable del mantenimiento de DynamicLyrics y titular de los derechos de autor de las modificaciones. El archivo de licencia y las fuentes de vista previa ahora llevan el nombre de DynamicLyrics.
+- Las actualizaciones de reproducción que se envían a LRCHub para compartir en Discord ahora identifican a DynamicLyrics como aplicación de origen.

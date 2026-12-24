@@ -1,1 +1,2 @@
 明确标注 neco222 为 DynamicLyrics 的维护者和修改部分的版权所有者。随附的许可证文件和预览字体统一使用 DynamicLyrics 名称。
+向 LRCHub 发送的 Discord 播放信息中新增了来源应用名称 DynamicLyrics。

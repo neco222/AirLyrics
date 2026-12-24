@@ -1,1 +1,2 @@
 DynamicLyrics の管理者と独自の変更部分の著作権者を neco222 と明記しました。同梱ライセンスとプレビュー用フォントの名称も DynamicLyrics に統一しました。
+Discord 共有時に LRCHub へ送る再生情報に、送信元として DynamicLyrics を追加しました。

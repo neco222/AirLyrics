@@ -115,7 +115,8 @@ Sharing is **off by default** and works independently of the floating window. Th
    the credential from this device. Manage the Discord authorization separately on LRCHub.
 
 While sharing, DynamicLyrics sends the title, artist, album, playback state, duration, position and the
-current lyric line to LRCHub. Lyrics marked as non-exportable are omitted. Readable player artwork is uploaded
+current lyric line to LRCHub. Each update identifies the sender as `DynamicLyrics` in the `source_app` field.
+Lyrics marked as non-exportable are omitted. Readable player artwork is uploaded
 as a thumbnail. **Anyone with its public URL can view it for 24 hours** unless it is deleted sooner.
 
 If playback is already paused when sharing starts, DynamicLyrics waits until you press play before
