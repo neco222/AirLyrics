@@ -2,7 +2,7 @@
 
 [English](CONTRIBUTING.md) · [简体中文](CONTRIBUTING.zh-CN.md)
 
-DynamicLyrics 基于 AndSi-327 与其他贡献者开发的 [AirLyrics](https://github.com/AirLyrics/AirLyrics) 独立维护。使用本版本时遇到的问题，请反馈到 DynamicLyrics 仓库。
+DynamicLyrics 由 [neco222](https://github.com/neco222) 维护，采用 [MIT 许可证](../LICENSE) 发布。许可证中保留了原始代码和 DynamicLyrics 修改部分的版权声明。
 
 ## 反馈问题或建议
 
@@ -17,7 +17,7 @@ DynamicLyrics 基于 AndSi-327 与其他贡献者开发的 [AirLyrics](https://g
 
 ## 本地化贡献者
 
-感谢 AirLyrics 原项目的本地化贡献者。DynamicLyrics 沿用了以下翻译。
+感谢以下贡献者为 DynamicLyrics 提供的翻译。
 
 | 语言 | 贡献者 |
 | --- | --- |

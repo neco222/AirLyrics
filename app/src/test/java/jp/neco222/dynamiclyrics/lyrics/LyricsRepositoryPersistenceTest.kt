@@ -610,7 +610,7 @@ class LyricsRepositoryPersistenceTest {
     private companion object {
         const val STORED_TITLE = "Repository Persisted Song"
         const val WORD_BY_WORD_TITLE = "Repository Karaoke Song"
-        const val ARTIST = "AndSi"
+        const val ARTIST = "neco222"
         const val ALBUM = "Repository Album"
         const val STORED_DURATION_MS = 180_000L
         const val WORD_BY_WORD_DURATION_MS = 200_000L

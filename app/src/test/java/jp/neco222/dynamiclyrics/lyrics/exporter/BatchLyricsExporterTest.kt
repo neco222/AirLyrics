@@ -69,6 +69,19 @@ class BatchLyricsExporterTest {
         assertTrue(context.cacheDir.listFiles().orEmpty().none { it.name.startsWith("lyrics-export-") })
     }
 
+    @Test fun reexportWritesOnlyTheCurrentMatchingTag() {
+        val old = jp.neco222.dynamiclyrics.lyrics.BatchLyricsIdentity.LEGACY_KEY.uppercase()
+        val lyrics = "  [$old:obsolete]\n[dynamiclyrics-key:stale]\n[00:01.00]hello"
+        assertTrue(seedPlainLyrics(context, "Backup", "Artist", 180_000, lyrics))
+        val item = LyricsStorage.listAllLyrics(context).single()
+        assertEquals(1, export(listOf(item)).exported)
+        ZipFile(destination).use { zip ->
+            val entry = zip.entries().nextElement()
+            val content = zip.getInputStream(entry).bufferedReader().use { it.readText() }
+            assertEquals("[dynamiclyrics-key:${android.net.Uri.encode(item.indexKey)}]\n[00:01.00]hello", content)
+        }
+    }
+
     @Test fun wordLyricsExportAsEditableEnhancedLrc() {
         val words = WordByWordLrcParser.parse("[00:01.00]<00:01.00>hello <00:02.00>world")
         assertTrue(seedLegacyWordLyrics(context, "Words", "Artist", 180_000, words))

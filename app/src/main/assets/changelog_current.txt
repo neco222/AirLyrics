@@ -1,12 +1,12 @@
-v1.0.2 - 2026-12-24
+v1.0.3 - 2026-12-24
 
 Changed
-- Discord 共有をオンにした時点で一時停止中なら、再生するまで曲情報を送りません。再生を一時停止すると、最長 3 分で更新が止まります。曲や再生位置を変えても期限は延びません。表示は最後に更新が成功してから最長で約 3 分残ることがあります。再生すると共有が自動で再開します。
+- DynamicLyrics の管理者と独自の変更部分の著作権者を neco222 と明記しました。同梱ライセンスとプレビュー用フォントの名称も DynamicLyrics に統一しました。
 
-- If playback is already paused when you enable Discord sharing, the app waits until you press play before sending song information. After you pause, updates continue for up to 3 minutes. Changing tracks or seeking does not extend that time. Your activity may remain visible for up to about 3 minutes after the last successful update. Sharing resumes automatically when you play music again.
+- The project now identifies neco222 as the maintainer of DynamicLyrics and the copyright holder for its modifications. The bundled license file and preview fonts now use the DynamicLyrics name.
 
-- 开启 Discord 分享时，如果歌曲已暂停，应用会等到开始播放后再发送歌曲信息。播放中途暂停后，应用最多继续更新 3 分钟。切换歌曲或拖动播放进度都不会延长这段时间。自最后一次更新成功起，活动最多还会显示约 3 分钟。恢复播放时会自动恢复分享。
+- 明确标注 neco222 为 DynamicLyrics 的维护者和修改部分的版权所有者。随附的许可证文件和预览字体统一使用 DynamicLyrics 名称。
 
-- 開啟 Discord 分享時，如果歌曲已暫停，應用程式會等到開始播放後再傳送歌曲資訊。播放途中暫停後，應用程式最多會繼續更新 3 分鐘。切換歌曲或拖曳播放進度都不會延長這段時間。自最後一次更新成功起，活動最多還會顯示約 3 分鐘。繼續播放時會自動恢復分享。
+- 明確標示 neco222 為 DynamicLyrics 的維護者及修改部分的著作權人。隨附的授權檔案與預覽字型統一使用 DynamicLyrics 名稱。
 
-- Si la reproducción ya está en pausa cuando activas la función de compartir en Discord, la aplicación espera a que reanudes la reproducción para enviar los datos de la canción. Al pausar, las actualizaciones continúan hasta 3 minutos. Cambiar de canción o mover la barra de progreso no amplía ese plazo. La actividad puede seguir visible hasta unos 3 minutos desde la última actualización correcta. Al reanudar la reproducción, la aplicación vuelve a compartir automáticamente.
+- Se ha identificado a neco222 como responsable del mantenimiento de DynamicLyrics y titular de los derechos de autor de las modificaciones. El archivo de licencia y las fuentes de vista previa ahora llevan el nombre de DynamicLyrics.

@@ -28,11 +28,11 @@ class LyricsStorageCrossFormatLifecycleTest : LyricsStorageTestBase() {
                 """.trimIndent()
             ),
             title = "Karaoke Fallback Source",
-            artist = "AndSi",
+            artist = "neco222",
             durationMs = 10_000L
         )
 
-        val info = LyricsStorage.readLyricsTextInfo(context, "Karaoke Fallback Source", "AndSi", 10_000L)
+        val info = LyricsStorage.readLyricsTextInfo(context, "Karaoke Fallback Source", "neco222", 10_000L)
 
         assertTrue(result is LyricsStorage.ImportLyricsResult.Saved)
         assertEquals("karaoke_fallback", LyricsStorage.PROVENANCE_WORD_BY_WORD_FALLBACK)
@@ -51,7 +51,7 @@ class LyricsStorageCrossFormatLifecycleTest : LyricsStorageTestBase() {
                 """.trimIndent()
             ),
             title = "Karaoke Fallback Sync",
-            artist = "AndSi",
+            artist = "neco222",
             durationMs = 10_000L
         )
         val item = LyricsStorage.listRecentLyrics(context, limit = 8)
@@ -61,7 +61,7 @@ class LyricsStorageCrossFormatLifecycleTest : LyricsStorageTestBase() {
 
         assertEquals(
             "[00:10.00]new / 旧翻译",
-            LyricsStorage.readLyricsText(context, "Karaoke Fallback Sync", "AndSi", 10_000L)
+            LyricsStorage.readLyricsText(context, "Karaoke Fallback Sync", "neco222", 10_000L)
         )
     }
 
@@ -72,7 +72,7 @@ class LyricsStorageCrossFormatLifecycleTest : LyricsStorageTestBase() {
             seedPlainLyrics(
                 context = context,
                 title = "Karaoke Manual Plain",
-                artist = "AndSi",
+                artist = "neco222",
                 durationMs = 10_000L,
                 lineLrc = manualPlain,
                 provenance = LyricsStorage.PROVENANCE_MANUAL_IMPORT
@@ -85,13 +85,13 @@ class LyricsStorageCrossFormatLifecycleTest : LyricsStorageTestBase() {
                 text = "[00:10.00]<00:10.00>karaoke"
             ),
             title = "Karaoke Manual Plain",
-            artist = "AndSi",
+            artist = "neco222",
             durationMs = 10_000L
         )
 
         assertTrue(result is LyricsStorage.ImportLyricsResult.PlainLyricsAlreadyExists)
-        assertFalse(LyricsStorage.hasWordByWordLyrics(context, "Karaoke Manual Plain", "AndSi", 10_000L))
-        assertEquals(manualPlain, LyricsStorage.readLyricsText(context, "Karaoke Manual Plain", "AndSi", 10_000L))
+        assertFalse(LyricsStorage.hasWordByWordLyrics(context, "Karaoke Manual Plain", "neco222", 10_000L))
+        assertEquals(manualPlain, LyricsStorage.readLyricsText(context, "Karaoke Manual Plain", "neco222", 10_000L))
     }
 
     @Test
@@ -103,7 +103,7 @@ class LyricsStorageCrossFormatLifecycleTest : LyricsStorageTestBase() {
                 text = "[00:10.00]<00:10.00>karaoke"
             ),
             title = "Plain Blocked By Karaoke",
-            artist = "AndSi",
+            artist = "neco222",
             durationMs = 10_000L
         )
         val plainResult = LyricsStorage.importLyricsTextFromUriWithResult(
@@ -113,7 +113,7 @@ class LyricsStorageCrossFormatLifecycleTest : LyricsStorageTestBase() {
                 text = "[00:10.00]manual plain"
             ),
             title = "Plain Blocked By Karaoke",
-            artist = "AndSi",
+            artist = "neco222",
             durationMs = 10_000L
         )
 
@@ -121,7 +121,7 @@ class LyricsStorageCrossFormatLifecycleTest : LyricsStorageTestBase() {
         assertTrue(plainResult is LyricsStorage.ImportLyricsResult.WordByWordLyricsAlreadyExists)
         assertEquals(
             "[00:10.00]karaoke",
-            LyricsStorage.readLyricsText(context, "Plain Blocked By Karaoke", "AndSi", 10_000L)
+            LyricsStorage.readLyricsText(context, "Plain Blocked By Karaoke", "neco222", 10_000L)
         )
     }
 
@@ -134,7 +134,7 @@ class LyricsStorageCrossFormatLifecycleTest : LyricsStorageTestBase() {
                 text = "[00:10.00]<00:10.00>old"
             ),
             title = "Karaoke Replace Fallback",
-            artist = "AndSi",
+            artist = "neco222",
             durationMs = 10_000L
         )
         val secondResult = LyricsStorage.importWordByWordLyricsFromUriWithResult(
@@ -144,7 +144,7 @@ class LyricsStorageCrossFormatLifecycleTest : LyricsStorageTestBase() {
                 text = "[00:10.00]<00:10.00>new"
             ),
             title = "Karaoke Replace Fallback",
-            artist = "AndSi",
+            artist = "neco222",
             durationMs = 10_000L,
             overwrite = true
         )
@@ -156,13 +156,13 @@ class LyricsStorageCrossFormatLifecycleTest : LyricsStorageTestBase() {
             LyricsStorage.readLyricsTextInfo(
                 context,
                 "Karaoke Replace Fallback",
-                "AndSi",
+                "neco222",
                 10_000L
             )?.provenance
         )
         assertEquals(
             "[00:10.00]new",
-            LyricsStorage.readLyricsText(context, "Karaoke Replace Fallback", "AndSi", 10_000L)
+            LyricsStorage.readLyricsText(context, "Karaoke Replace Fallback", "neco222", 10_000L)
         )
     }
 
@@ -250,16 +250,16 @@ class LyricsStorageCrossFormatLifecycleTest : LyricsStorageTestBase() {
                 text = "[00:10.00]<00:10.00>karaoke"
             ),
             title = "Karaoke Delete Fallback",
-            artist = "AndSi",
+            artist = "neco222",
             durationMs = 10_000L
         )
-        val song = SongIdentity("Karaoke Delete Fallback", "AndSi", durationMs = 10_000L)
+        val song = SongIdentity("Karaoke Delete Fallback", "neco222", durationMs = 10_000L)
         val result = LyricsStorage.deleteLocalLyrics(context, song, LyricsStorage.DeleteMode.WORD_BY_WORD)
 
         assertTrue(importResult is LyricsStorage.ImportLyricsResult.Saved)
         assertEquals(LyricsStorage.DeleteLocalLyricsItemResult.Deleted(song), result)
-        assertFalse(LyricsStorage.hasWordByWordLyrics(context, "Karaoke Delete Fallback", "AndSi", 10_000L))
-        assertFalse(LyricsStorage.hasLyricsText(context, "Karaoke Delete Fallback", "AndSi", 10_000L))
+        assertFalse(LyricsStorage.hasWordByWordLyrics(context, "Karaoke Delete Fallback", "neco222", 10_000L))
+        assertFalse(LyricsStorage.hasLyricsText(context, "Karaoke Delete Fallback", "neco222", 10_000L))
     }
 
     @Test
@@ -278,7 +278,7 @@ class LyricsStorageCrossFormatLifecycleTest : LyricsStorageTestBase() {
             seedPlainLyrics(
                 context = context,
                 title = "Karaoke Manual Plain",
-                artist = "AndSi",
+                artist = "neco222",
                 durationMs = 10_000L,
                 lineLrc = "[00:10.00]manual plain / 手动翻译",
                 provenance = LyricsStorage.PROVENANCE_MANUAL_IMPORT
@@ -288,7 +288,7 @@ class LyricsStorageCrossFormatLifecycleTest : LyricsStorageTestBase() {
             seedLegacyWordLyrics(
                 context = context,
                 title = "Karaoke Manual Plain",
-                artist = "AndSi",
+                artist = "neco222",
                 durationMs = 10_000L,
                 wordByWordLines = wordByWordLines
             )
@@ -303,13 +303,13 @@ class LyricsStorageCrossFormatLifecycleTest : LyricsStorageTestBase() {
             LyricsStorage.readLyricsTextInfo(
                 context,
                 "Karaoke Manual Plain",
-                "AndSi",
+                "neco222",
                 10_000L
             )?.provenance
         )
         assertEquals(
             "[00:10.00]changed / 手动翻译",
-            LyricsStorage.readLyricsText(context, "Karaoke Manual Plain", "AndSi", 10_000L)
+            LyricsStorage.readLyricsText(context, "Karaoke Manual Plain", "neco222", 10_000L)
         )
     }
 

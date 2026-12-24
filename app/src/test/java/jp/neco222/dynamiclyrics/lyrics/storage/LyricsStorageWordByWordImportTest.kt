@@ -24,7 +24,7 @@ class LyricsStorageWordByWordImportTest : LyricsStorageTestBase() {
                 """.trimIndent()
             ),
             title = "Karaoke Invalid",
-            artist = "AndSi",
+            artist = "neco222",
             durationMs = 10_000L
         )
 
@@ -47,7 +47,7 @@ class LyricsStorageWordByWordImportTest : LyricsStorageTestBase() {
                 """.trimIndent()
             ),
             title = "Karaoke Valid",
-            artist = "AndSi",
+            artist = "neco222",
             durationMs = 10_000L
         )
 
@@ -79,16 +79,16 @@ class LyricsStorageWordByWordImportTest : LyricsStorageTestBase() {
                 """.trimIndent()
             ),
             title = "Mixed Refrain",
-            artist = "AndSi",
+            artist = "neco222",
             durationMs = 10_000L
         )
 
         assertTrue(result is LyricsStorage.ImportLyricsResult.Saved)
         assertEquals(
             "[00:01.00]歌 / Song\n[00:03.00]Refrain\n[00:06.00]Refrain\n[00:08.00]聲",
-            LyricsStorage.readLyricsText(context, "Mixed Refrain", "AndSi", 10_000L)
+            LyricsStorage.readLyricsText(context, "Mixed Refrain", "neco222", 10_000L)
         )
-        val lines = LyricsStorage.readWordByWordLyrics(context, "Mixed Refrain", "AndSi", 10_000L)
+        val lines = LyricsStorage.readWordByWordLyrics(context, "Mixed Refrain", "neco222", 10_000L)
         assertEquals(
             listOf(
                 WordByWordLine(startMs = 3_000L, endMs = 6_000L, text = "Refrain", isLineOnly = true),
@@ -104,7 +104,7 @@ class LyricsStorageWordByWordImportTest : LyricsStorageTestBase() {
             context = context,
             uri = writeImportFile("word-by-word.ttml", wordTimedTtml),
             title = "Word TTML",
-            artist = "AndSi",
+            artist = "neco222",
             durationMs = 13_000L
         )
 
@@ -122,14 +122,14 @@ class LyricsStorageWordByWordImportTest : LyricsStorageTestBase() {
                     )
                 )
             ),
-            LyricsStorage.readWordByWordLyrics(context, "Word TTML", "AndSi", 13_000L)
+            LyricsStorage.readWordByWordLyrics(context, "Word TTML", "neco222", 13_000L)
         )
         assertEquals(
             "[00:10.00]hello world / 你好，世界",
-            LyricsStorage.readLyricsText(context, "Word TTML", "AndSi", 13_000L)
+            LyricsStorage.readLyricsText(context, "Word TTML", "neco222", 13_000L)
         )
 
-        val entry = requireNotNull(LyricsIndexStore.find(context, "Word TTML", "AndSi", 13_000L))
+        val entry = requireNotNull(LyricsIndexStore.find(context, "Word TTML", "neco222", 13_000L))
         assertEquals(LyricsStorage.PROVENANCE_WORD_BY_WORD_FALLBACK, entry.provenance)
         assertTrue(entry.lyricsTextFile.endsWith(".lrc"))
         assertTrue(entry.wordByWordFile.endsWith(".karaoke.json"))
@@ -151,14 +151,14 @@ class LyricsStorageWordByWordImportTest : LyricsStorageTestBase() {
             context = context,
             uri = writeImportFile("line-only-word-import.ttml", lineTimedTtml),
             title = "Line TTML As Word",
-            artist = "AndSi",
+            artist = "neco222",
             durationMs = 6_000L
         )
 
         assertTrue(result is LyricsStorage.ImportLyricsResult.InvalidFormat)
-        assertEquals(null, LyricsIndexStore.find(context, "Line TTML As Word", "AndSi", 6_000L))
-        assertFalse(LyricsStorage.hasLyricsText(context, "Line TTML As Word", "AndSi", 6_000L))
-        assertFalse(LyricsStorage.hasWordByWordLyrics(context, "Line TTML As Word", "AndSi", 6_000L))
+        assertEquals(null, LyricsIndexStore.find(context, "Line TTML As Word", "neco222", 6_000L))
+        assertFalse(LyricsStorage.hasLyricsText(context, "Line TTML As Word", "neco222", 6_000L))
+        assertFalse(LyricsStorage.hasWordByWordLyrics(context, "Line TTML As Word", "neco222", 6_000L))
     }
 
     @Test
@@ -167,14 +167,14 @@ class LyricsStorageWordByWordImportTest : LyricsStorageTestBase() {
             context = context,
             uri = writeImportFile("mixed-word-import.ttml", mixedTimingTtml),
             title = "Mixed TTML As Word",
-            artist = "AndSi",
+            artist = "neco222",
             durationMs = 6_000L
         )
 
         assertTrue(result is LyricsStorage.ImportLyricsResult.InvalidFormat)
-        assertEquals(null, LyricsIndexStore.find(context, "Mixed TTML As Word", "AndSi", 6_000L))
-        assertFalse(LyricsStorage.hasLyricsText(context, "Mixed TTML As Word", "AndSi", 6_000L))
-        assertFalse(LyricsStorage.hasWordByWordLyrics(context, "Mixed TTML As Word", "AndSi", 6_000L))
+        assertEquals(null, LyricsIndexStore.find(context, "Mixed TTML As Word", "neco222", 6_000L))
+        assertFalse(LyricsStorage.hasLyricsText(context, "Mixed TTML As Word", "neco222", 6_000L))
+        assertFalse(LyricsStorage.hasWordByWordLyrics(context, "Mixed TTML As Word", "neco222", 6_000L))
     }
 
     @Test
@@ -194,18 +194,18 @@ class LyricsStorageWordByWordImportTest : LyricsStorageTestBase() {
                 WordByWordLyricsJsonCodec.wordByWordLinesToJson(expected)
             ),
             title = "Word JSON Compatibility",
-            artist = "AndSi",
+            artist = "neco222",
             durationMs = 6_000L
         )
 
         assertTrue(result is LyricsStorage.ImportLyricsResult.Saved)
         assertEquals(
             expected,
-            LyricsStorage.readWordByWordLyrics(context, "Word JSON Compatibility", "AndSi", 6_000L)
+            LyricsStorage.readWordByWordLyrics(context, "Word JSON Compatibility", "neco222", 6_000L)
         )
         assertEquals(
             "[00:05.00]json",
-            LyricsStorage.readLyricsText(context, "Word JSON Compatibility", "AndSi", 6_000L)
+            LyricsStorage.readLyricsText(context, "Word JSON Compatibility", "neco222", 6_000L)
         )
     }
 
@@ -219,7 +219,7 @@ class LyricsStorageWordByWordImportTest : LyricsStorageTestBase() {
                 text = originalLyrics
             ),
             title = "Karaoke Spaces",
-            artist = "AndSi",
+            artist = "neco222",
             durationMs = 11_000L
         )
         val item = LyricsStorage.listRecentLyrics(context, limit = 8)
@@ -245,7 +245,7 @@ class LyricsStorageWordByWordImportTest : LyricsStorageTestBase() {
         )
         assertEquals(
             "[00:10.00]I like you",
-            LyricsStorage.readLyricsText(context, "Karaoke Spaces", "AndSi", 11_000L)
+            LyricsStorage.readLyricsText(context, "Karaoke Spaces", "neco222", 11_000L)
         )
     }
 

@@ -149,7 +149,7 @@ For hand edits, first expand compact lyrics to one timestamp per line.
 | Line-timed TTML | Supported | Not supported |
 | Word-timed TTML | Supported, flattened to lines | Supported |
 | Mixed line- and word-timed TTML | Supported | Not supported; every valid lyric line needs word timing |
-| Word-timing JSON (AirLyrics format) | Not supported | Compatible; see the structure below |
+| Word-timing JSON (DynamicLyrics format) | Not supported | Compatible; see the structure below |
 
 Use `.txt` for untimed text, `.lrc` for LRC, and `.ttml` for TTML. When the filename and type are inconclusive, the app tries to detect the contents. It does not convert unrelated formats automatically.
 
@@ -247,7 +247,7 @@ Place **inline translations** inside the lyric line using `ttm:role="x-translati
 
 Inline and head translations can be combined, with duplicate text removed. Background vocals (`x-bg`), romanization (`x-roman`) and ruby readings are ignored, leaving the main lyrics; separate vocal tracks are not provided. DTDs, external entities, nested `<p>` elements and nested timed `<span>` elements are not supported.
 
-### Word-Timing JSON (AirLyrics Compatibility Format)
+### Word-Timing JSON (DynamicLyrics Format)
 
 Use **Word-by-word lyrics** to import JSON in this compatibility format. For new files, use LRC or TTML.
 

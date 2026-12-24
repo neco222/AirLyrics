@@ -979,7 +979,7 @@ class FloatingLyricsServiceLatestMediaTest {
 
     private companion object {
         const val SOURCE_PACKAGE = "player.service.test"
-        const val ARTIST = "AndSi"
+        const val ARTIST = "neco222"
         const val ALBUM = "Service Test Album"
         const val DURATION_MS = 180_000L
         const val OLD_TITLE = "Old Service Song"

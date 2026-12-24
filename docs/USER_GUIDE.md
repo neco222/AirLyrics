@@ -16,8 +16,8 @@
 ## First launch
 
 Install the ARM64 APK from [DynamicLyrics releases](https://github.com/neco222/DynamicLyrics/releases)
-on Android 8.0 or later. The package `jp.neco222.dynamiclyrics` can coexist with AirLyrics. Settings
-and saved lyrics are separate. To switch to Japanese, choose **Settings > System > Language > 日本語**.
+on Android 8.0 or later. The package ID is `jp.neco222.dynamiclyrics`. Settings and saved lyrics
+are separate from those of other apps. To switch to Japanese, choose **Settings > System > Language > 日本語**.
 
 1. In **Settings > System**, grant **Notification access** so DynamicLyrics can read playback information.
 2. Play music in your usual app. Open **Media** to see the cover, playback position and synced lyrics, including the previous and next lines when available.
@@ -170,14 +170,14 @@ hold a song, then drag across other songs to select them. You can also tap **Sel
 - Tap **Export** to save a ZIP with LRC files for timed lyrics and TXT files for plain text lyrics.
   Export skips Spicy Lyrics entries and files DynamicLyrics cannot read.
 - Extract the ZIP before editing the files. Keep the LRC matching tags intact. DynamicLyrics
-  writes `dynamiclyrics-key` and also accepts `airlyrics-key` from older AirLyrics exports.
+  writes `dynamiclyrics-key` and also recognizes matching tags in older exports.
 - Tap **Import and replace**, review the matches, and confirm to replace the saved lyrics and their types.
 - Tap **Delete** to remove the selected lyrics, including line-timed, word-by-word, and plain text
   lyrics.
 
 DynamicLyrics matches each imported file to a selected song.
 
-1. A file with a `dynamiclyrics-key` or legacy `airlyrics-key` tag matches by that tag.
+1. DynamicLyrics checks the `dynamiclyrics-key` tag first, then the legacy matching tag.
 2. If you select one song and import one file without either tag, the file matches that song.
 3. For other files, DynamicLyrics uses the LRC title and artist tags. If a file has no title tag, use a
    filename such as `Title - Artist.lrc` or `Title - Artist.txt`.

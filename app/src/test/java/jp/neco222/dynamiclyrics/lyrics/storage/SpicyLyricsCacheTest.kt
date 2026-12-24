@@ -33,7 +33,7 @@ class SpicyLyricsCacheTest {
     @Test fun localLyricsFileSizeReportsSpicyCacheDocumentSize() {
         val context = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
         val title = "Sized Spicy Lyrics"
-        val artist = "AndSi"
+        val artist = "neco222"
         val durationMs = 184_000L
         val cacheKey = SpicyLyricsCache.key(title, artist, durationMs)
         val cache = SpicyLyricsCache.forContext(context)

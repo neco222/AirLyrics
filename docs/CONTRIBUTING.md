@@ -2,7 +2,7 @@
 
 [English](CONTRIBUTING.md) · [简体中文](CONTRIBUTING.zh-CN.md)
 
-DynamicLyrics is an independent project based on [AirLyrics](https://github.com/AirLyrics/AirLyrics) by AndSi-327 and contributors. Please report problems with this build in the DynamicLyrics repository.
+[neco222](https://github.com/neco222) maintains DynamicLyrics under the [MIT license](../LICENSE). The license includes the copyright notices for the original code and the changes made for DynamicLyrics.
 
 ## Share feedback
 
@@ -20,7 +20,7 @@ If an issue already covers your case, you can add any new details there.
 
 ## Localization contributors
 
-Thanks to the original AirLyrics localization contributors. DynamicLyrics carries their work forward.
+Thank you to the contributors whose translations are included in DynamicLyrics.
 
 | Language | Contributor |
 | --- | --- |

@@ -147,7 +147,7 @@ class LyricsStorageConcurrencyInvariantTest {
 
     private companion object {
         const val TITLE = "Concurrent Import Song"
-        const val ARTIST = "AndSi"
+        const val ARTIST = "neco222"
         const val DURATION_MS = 180_000L
     }
 }

@@ -14,4 +14,4 @@ When sharing is on, DynamicLyrics sends track details, playback position and sta
 
 Bluetooth and Discord work with the floating window hidden. Turn off Enable system in Media to stop lyric sync and external playback sharing.
 
-Supports ARM64 devices on Android 8.0 or later. DynamicLyrics can be installed alongside AirLyrics. The GitHub release checks for updates once a day when you open the app. Tap Update to download the APK.
+Supports ARM64 devices on Android 8.0 or later. The GitHub release checks for updates once a day when you open the app. Tap Update to download the APK.

@@ -45,7 +45,7 @@ internal fun FloatingPageScope.addAnimationSection(list: LinearLayout) = with(ho
                 id = FloatingPanelId.ANIMATION,
                 title = getString(R.string.ui_switch_animation),
                 subtitle = localizedLyricsSwitchAnimationTitle(switchAnimationMode()),
-                iconRes = R.drawable.ic_air_lyrics,
+                iconRes = R.drawable.ic_lyrics_animation,
                 onClick = { tile ->
                     openPanel(tile, getString(R.string.ui_switch_animation), "") {
                         addView(liveOptionGrid(

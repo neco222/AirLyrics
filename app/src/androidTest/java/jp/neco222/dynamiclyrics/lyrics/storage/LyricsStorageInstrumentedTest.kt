@@ -41,7 +41,7 @@ class LyricsStorageInstrumentedTest {
     @Test
     fun saveReadListAndDeletePlainLyrics_usesManagedIndex() {
         val title = "Storage Test Song"
-        val artist = "AndSi"
+        val artist = "neco222"
         val durationMs = 123_456L
         val lineLrc = "[00:01.00]hello\n[00:02.00]world"
 
@@ -83,7 +83,7 @@ class LyricsStorageInstrumentedTest {
     @Test
     fun saveWordByWordLyrics_deleteWordByWordOnly_keepsPlainLyrics() {
         val title = "Storage Karaoke Song"
-        val artist = "AndSi"
+        val artist = "neco222"
         val durationMs = 222_000L
         val lineLrc = "[00:01.00]plain line"
         val wordByWordLines = listOf(
@@ -117,7 +117,7 @@ class LyricsStorageInstrumentedTest {
     @Test
     fun saveLyricsText_respectsOverwriteFalse() {
         val title = "Overwrite Test Song"
-        val artist = "AndSi"
+        val artist = "neco222"
         val durationMs = 333_000L
         val first = "[00:01.00]first"
         val second = "[00:01.00]second"
@@ -138,7 +138,7 @@ class LyricsStorageInstrumentedTest {
                 writePlainLyricsForStorageTest(
                     context = context,
                     title = "Concurrent Song $index",
-                    artist = "AndSi",
+                    artist = "neco222",
                     durationMs = 400_000L + index,
                     lineLrc = "[00:01.00]line $index",
                     providerId = "concurrent-test"

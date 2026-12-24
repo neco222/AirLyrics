@@ -15,7 +15,7 @@
 
 ## 首次启动
 
-在 Android 8.0 及以上的 ARM64 设备上安装 [DynamicLyrics 发布页](https://github.com/neco222/DynamicLyrics/releases)中的 APK。包名为 `jp.neco222.dynamiclyrics`，可与 AirLyrics 同时安装，设置和保存的歌词各自独立。在 **设置 > 系统 > 语言** 中可切换语言。要使用日语，请选择 **日本語**。
+在 Android 8.0 及以上的 ARM64 设备上安装 [DynamicLyrics 发布页](https://github.com/neco222/DynamicLyrics/releases)中的 APK。包名为 `jp.neco222.dynamiclyrics`，设置和保存的歌词与其他应用相互独立。在 **设置 > 系统 > 语言** 中可切换语言。要使用日语，请选择 **日本語**。
 
 1. 在 **设置 > 系统** 中授予 **通知访问权限**，让 DynamicLyrics 读取播放信息。
 2. 在音乐应用中开始播放。打开 **媒体**，查看封面、播放进度和同步歌词。有时间戳时，还可以看到当前行的上一行和下一行。
@@ -112,13 +112,13 @@ Discord 分享**默认关闭**，可以在隐藏悬浮窗时使用。DynamicLyri
 在 **设置 > 歌词** 中打开 **最近歌词 > 查看全部**。在 **已保存歌词** 中长按一首歌，再拖过其他歌曲，即可连续选择。也可以点击 **多选**。
 
 - 点击 **导出** 生成 ZIP，其中同步歌词为 LRC，纯文本歌词为 TXT。导出会跳过 Spicy Lyrics 歌词和读取失败的文件。
-- 从 AirLyrics 迁移歌词时，先解压导出的 ZIP，保留原来的 `airlyrics-key` 标记。DynamicLyrics 可以读取旧标记，新导出的 LRC 使用 `dynamiclyrics-key`。
+- DynamicLyrics 可以读取早期导出文件中的匹配标记。新导出的 LRC 使用 `dynamiclyrics-key`。
 - 解压后编辑文件，保留 LRC 中的匹配标记。点击 **导入并替换**，核对匹配结果后确认，替换已保存的歌词及其类型。
 - 点击 **删除** 移除所选歌词，包括逐行同步歌词、逐字歌词和纯文本歌词。
 
 DynamicLyrics 在所选歌曲中匹配导入的文件。
 
-1. 文件中有 `dynamiclyrics-key` 或旧的 `airlyrics-key` 标记时，按标记匹配。
+1. 优先按 `dynamiclyrics-key` 标记匹配；如果没有，则使用旧版匹配标记。
 2. 只选一首歌并导入一个没有标记的文件时，直接匹配该歌曲。
 3. 其他文件按 LRC 的歌名和歌手标签匹配。没有歌名标签时，使用 `歌名 - 歌手.lrc` 或 `歌名 - 歌手.txt` 这类文件名。
 

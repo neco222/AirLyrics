@@ -72,12 +72,14 @@ Android 锁屏、智能手表等也可能显示歌词。歌名更新和封面显
 
 分享期间，应用会向 LRCHub 发送歌曲信息、播放状态和位置、当前一行歌词及封面。不会发送 Spicy Lyrics 等禁止导出的歌词。**任何人都可以通过公开链接查看封面，最长有效期为 24 小时。** 请勿公开复活咒文和账号信息。详见[隐私政策](PRIVACY.zh-CN.md)。
 
-## 从 AirLyrics 迁移
+## 迁移已保存的歌词
 
-DynamicLyrics 的应用 ID 为 `jp.neco222.dynamiclyrics`。它与 AirLyrics（`com.andsi.airlyrics`）是两个独立的应用，可同时安装。设置和已保存的歌词不会自动迁移。解压 AirLyrics 导出的 ZIP 后，可以逐首导入歌词。已经保存的歌词也可以[批量替换](docs/USER_GUIDE.zh-CN.md#批量管理已保存歌词)。
+DynamicLyrics 的应用 ID 为 `jp.neco222.dynamiclyrics`。其他应用的设置和歌词不会自动迁移。如果你已将歌词导出为 ZIP 文件，请先解压，再逐首导入。已经保存的歌词也可以[批量替换](docs/USER_GUIDE.zh-CN.md#批量管理已保存歌词)。
 
 ## 文档与许可证
 
 [使用说明与常见问题](docs/USER_GUIDE.zh-CN.md) · [歌词文件格式](docs/LYRICS_FORMAT.zh-CN.md) · [构建与贡献指南](docs/CONTRIBUTING.zh-CN.md)
 
-DynamicLyrics 是基于 AndSi-327 和其他贡献者开发的 [AirLyrics](https://github.com/AirLyrics/AirLyrics) 独立维护的版本，沿用 [MIT 许可证](LICENSE)。感谢 [waylyrics](https://github.com/waylyrics/waylyrics) 和 [Lyrics-Helper](https://github.com/ChouChiu/Lyrics-Helper)。所用库、词典和字体的许可证见[第三方许可](app/src/main/assets/third_party/)和[版权声明](app/src/main/assets/third_party/lyrics-helper/NOTICE)。
+DynamicLyrics 由 [neco222](https://github.com/neco222) 开发和维护，采用 [MIT 许可证](LICENSE) 发布。[APK 内的许可证](app/src/main/assets/licenses/DynamicLyrics.txt)保留了原始代码和 DynamicLyrics 修改部分的版权声明。
+
+感谢 [waylyrics](https://github.com/waylyrics/waylyrics)、[Lyrics-Helper](https://github.com/ChouChiu/Lyrics-Helper) 和 [Bluerics](app/src/main/assets/licenses/Bluerics.txt) 的开发者以及参与翻译的贡献者。所用库、词典和字体的许可证见[第三方许可](app/src/main/assets/third_party/)和[版权声明](app/src/main/assets/third_party/lyrics-helper/NOTICE)。

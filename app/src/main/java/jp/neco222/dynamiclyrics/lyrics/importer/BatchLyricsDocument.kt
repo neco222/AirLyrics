@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
 import java.net.URLDecoder
+import jp.neco222.dynamiclyrics.lyrics.BatchLyricsIdentity
 import jp.neco222.dynamiclyrics.lyrics.WordByWordLine
 import jp.neco222.dynamiclyrics.lyrics.parser.TtmlParseResult
 import jp.neco222.dynamiclyrics.lyrics.parser.WordByWordLrcParser
@@ -47,11 +48,7 @@ internal object BatchLyricsDocumentReader {
     }
 
     fun parse(name: String, text: String, format: LyricsDocumentFormat): Result {
-        val content = if (format == LyricsDocumentFormat.LRC) text.lineSequence().filterNot {
-            val line = it.trimStart()
-            line.startsWith("[dynamiclyrics-key:", ignoreCase = true) ||
-                line.startsWith("[airlyrics-key:", ignoreCase = true)
-        }.joinToString("\n") else text
+        val content = if (format == LyricsDocumentFormat.LRC) BatchLyricsIdentity.withoutKeys(text) else text
         val parsed = when (format) {
             LyricsDocumentFormat.TTML -> {
                 val ttml = (TtmlParser.parse(text) as? TtmlParseResult.Success)?.document
@@ -85,8 +82,8 @@ internal object BatchLyricsDocumentReader {
         fun tag(key: String): String = if (format == LyricsDocumentFormat.LRC) {
             Regex("(?im)^\\s*\\[$key:([^]\\r\\n]*)]\\s*$").find(text)?.groupValues?.get(1)?.trim().orEmpty()
         } else ""
-        // Existing AirLyrics exports may be the only copy of a user's saved lyrics.
-        val key = tag("dynamiclyrics-key").ifEmpty { tag("airlyrics-key") }
+        // Prefer the current matching tag when an imported LRC contains both formats.
+        val key = tag(BatchLyricsIdentity.KEY).ifEmpty { tag(BatchLyricsIdentity.LEGACY_KEY) }
         val decoded = runCatching { URLDecoder.decode(key, "UTF-8") }.getOrDefault(key)
         return Result(name, document = parsed.copy(title = tag("ti"), artist = tag("ar"), targetKey = decoded))
     }

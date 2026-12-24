@@ -64,7 +64,7 @@ class LyricsStorageListingTest : LyricsStorageTestBase() {
         val identity =
             SongIdentity(
                 title = "Interrupted Managed Save",
-                artist = "AndSi",
+                artist = "neco222",
                 durationMs = 180_000L,
             )
         val managedFileName = LyricsFileNaming.managedLyricsTextFileName(identity)
@@ -92,7 +92,7 @@ class LyricsStorageListingTest : LyricsStorageTestBase() {
         val identity =
             SongIdentity(
                 title = "Legacy Visible",
-                artist = "AndSi",
+                artist = "neco222",
                 durationMs = 181_000L,
             )
         val legacyFileName =
@@ -127,7 +127,7 @@ class LyricsStorageListingTest : LyricsStorageTestBase() {
             seedPlainLyrics(
                 context = context,
                 title = "Sized Plain Lyrics",
-                artist = "AndSi",
+                artist = "neco222",
                 durationMs = 182_000L,
                 lineLrc = plainLyrics
             )
@@ -136,7 +136,7 @@ class LyricsStorageListingTest : LyricsStorageTestBase() {
         val info = LyricsStorage.readLyricsTextInfo(
             context,
             "Sized Plain Lyrics",
-            "AndSi",
+            "neco222",
             182_000L
         )
 
@@ -162,7 +162,7 @@ class LyricsStorageListingTest : LyricsStorageTestBase() {
             seedLegacyWordLyrics(
                 context = context,
                 title = "Sized Word By Word Lyrics",
-                artist = "AndSi",
+                artist = "neco222",
                 durationMs = 183_000L,
                 wordByWordLines = wordByWordLines
             )

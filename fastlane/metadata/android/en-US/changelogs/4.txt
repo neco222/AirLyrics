@@ -1,0 +1,1 @@
+The project now identifies neco222 as the maintainer of DynamicLyrics and the copyright holder for its modifications. The bundled license file and preview fonts now use the DynamicLyrics name.

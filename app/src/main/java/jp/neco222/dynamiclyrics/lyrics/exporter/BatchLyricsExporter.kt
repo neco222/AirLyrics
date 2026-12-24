@@ -2,6 +2,7 @@ package jp.neco222.dynamiclyrics.lyrics.exporter
 
 import android.content.Context
 import android.net.Uri
+import jp.neco222.dynamiclyrics.lyrics.BatchLyricsIdentity
 import jp.neco222.dynamiclyrics.lyrics.storage.LyricsStorage
 import java.io.File
 import java.util.Locale
@@ -84,12 +85,8 @@ internal object BatchLyricsExporter {
     }
 
     private fun withIdentity(text: String, item: LyricsStorage.LocalLyricsItem): String {
-        val lines = text.lineSequence().filterNot {
-            val line = it.trimStart()
-            line.startsWith("[dynamiclyrics-key:", ignoreCase = true) ||
-                line.startsWith("[airlyrics-key:", ignoreCase = true)
-        }.joinToString("\n")
+        val lines = BatchLyricsIdentity.withoutKeys(text)
         return if (item.indexKey.isBlank()) lines
-            else "[dynamiclyrics-key:${Uri.encode(item.indexKey)}]\n$lines"
+            else "[${BatchLyricsIdentity.KEY}:${Uri.encode(item.indexKey)}]\n$lines"
     }
 }

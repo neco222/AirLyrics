@@ -766,7 +766,7 @@ class WordByWordLyricsStorageAtomicityTest {
 
     private companion object {
         const val TITLE = "Atomic Karaoke Import"
-        const val ARTIST = "AndSi"
+        const val ARTIST = "neco222"
         const val ALBUM = "Atomic Import Album"
         const val DURATION_MS = 180_000L
     }

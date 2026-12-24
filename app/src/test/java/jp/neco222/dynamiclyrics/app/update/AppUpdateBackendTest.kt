@@ -66,7 +66,7 @@ class AppUpdateBackendTest {
             GitHubAppUpdateSource.parseLatestRelease(metadata().replace("v1.2.10", "v1.2.12-ja-bt.1"), installedVersion)
         }
         assertThrows(IOException::class.java) {
-            GitHubAppUpdateSource.parseLatestRelease(metadata().replace("DynamicLyrics-", "AirLyrics-"), installedVersion)
+            GitHubAppUpdateSource.parseLatestRelease(metadata().replace("DynamicLyrics-", "OtherApp-"), installedVersion)
         }
     }
 

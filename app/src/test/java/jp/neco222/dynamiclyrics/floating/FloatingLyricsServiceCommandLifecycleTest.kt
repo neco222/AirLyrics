@@ -479,7 +479,7 @@ class FloatingLyricsServiceCommandLifecycleTest {
     private companion object {
         const val SOURCE_PACKAGE = "player.command.lifecycle.test"
         const val TITLE = "Command Lifecycle Song"
-        const val ARTIST = "AndSi"
+        const val ARTIST = "neco222"
         const val ALBUM = "Command Lifecycle Album"
         const val DURATION_MS = 180_000L
     }
