@@ -72,14 +72,6 @@ Android の仕組み上、ロック画面やスマートウォッチにも歌詞
 
 共有中は送信元のアプリ名（DynamicLyrics）、曲情報、再生状態と位置、歌詞 1 行、ジャケットを LRCHub に送ります。Spicy Lyrics など書き出しが制限された歌詞は送りません。**ジャケットは公開 URL を知る人なら誰でも最長 24 時間閲覧できます。** 復活の呪文やアカウント情報を公開しないでください。詳しくは[プライバシーポリシー](PRIVACY.md)をご確認ください。
 
-## 保存した歌詞の移行
-
-DynamicLyrics のアプリ ID は `jp.neco222.dynamiclyrics` です。他のアプリの設定や歌詞は自動で移行されません。歌詞を ZIP で書き出した場合は、展開してから曲ごとに読み込んでください。保存済みの曲には[一括置換](docs/USER_GUIDE.md#manage-saved-lyrics-in-batches)も使えます。
-
-## 資料とライセンス
-
-[使い方とトラブル対処（英語）](docs/USER_GUIDE.md) · [歌詞ファイルの形式（英語）](docs/LYRICS_FORMAT.md) · [ビルドと開発（英語）](docs/CONTRIBUTING.md)
-
 DynamicLyrics は [neco222](https://github.com/neco222) が開発・管理し、[MIT ライセンス](LICENSE) で公開しています。元のコードと DynamicLyrics での変更分の著作権表示は、[APK に同梱するライセンス](app/src/main/assets/licenses/DynamicLyrics.txt)にも記載しています。
 
 [waylyrics](https://github.com/waylyrics/waylyrics)、[Lyrics-Helper](https://github.com/ChouChiu/Lyrics-Helper)、[Bluerics](app/src/main/assets/licenses/Bluerics.txt) の開発者と翻訳にご協力いただいた皆さんに感謝します。ライブラリ、辞書、フォントの利用条件は[第三者ライセンス](app/src/main/assets/third_party/)と[著作権表示](app/src/main/assets/third_party/lyrics-helper/NOTICE)をご覧ください。
